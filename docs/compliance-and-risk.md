@@ -1,0 +1,18 @@
+# Compliance and risk
+
+| Risk | What could happen | How Remise handles it |
+|---|---|---|
+| Wrong or unsupported claim | CBSA reassesses the claim and adds interest and penalties | Lines without a recorded end use are marked "needs evidence" and are never counted as sure. Every line lists the documents to keep. Filing goes through a licensed broker. |
+| Acting as an unlicensed customs broker | Regulatory problem | Remise prepares and coordinates; a licensed broker files. Confirm the setup with a trade lawyer before the first client. |
+| Rules change | Wrong code or deadline | Rules live in one JSON file with sources and a version number, and tests fail if the web and Python copies differ. Re-read Customs Notice 25-19 at every amendment in the Canada Gazette. |
+| Two-year vs four-year window | Missing a deadline | The report shows both dates and treats the two-year date as urgent until the four-year rule is confirmed for that category. |
+| Tariffs end (trade truce) | New business slows | Up to four years of past imports remain claimable. The engine extends to US duty drawback and future trade remedies. |
+| Client data leak | Privacy breach, loss of trust | The scan runs in the browser. Store client files encrypted, in Canada, and delete them on schedule (Quebec Law 25). |
+| Client doesn't pay the fee | Lost revenue | The engagement letter makes the fee due within 30 days of the refund. Ask for a CARM delegated view so you can see refunds land. |
+| Broker pushback | Lost referrals | Offer brokers a white-label scan and a revenue share. |
+
+## What the tool must never do
+
+- Count a line as recoverable without a recorded end use.
+- Hide the two-year date.
+- Promise an amount. Every page says "potentially" and "estimate".
