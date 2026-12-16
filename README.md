@@ -73,4 +73,4 @@ node --test tests/js/parity.test.mjs
 
 Remise is not a law firm or a customs broker, and nothing here is legal advice. The rules are a simplified encoding of the United States Surtax Remission Order (2025) and CBSA Customs Notice 25-19. Check the current versions before filing any claim.
 
-© 2026 Joseph Lenz. All rights reserved. See [LICENSE](LICENSE).
+© 2026 Joseph Lenz. Tous droits réservés · All rights reserved. Aucune licence n'est accordée : ce code ne peut être copié, modifié ni réutilisé sans autorisation écrite. No license is granted: this code may not be copied, modified or reused without written permission.
