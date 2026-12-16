@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remise — analyse</title>
+<meta name="description" content="Analysez votre export douanier et trouvez la surtaxe récupérable. Tout se passe dans votre navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+<script src="engine.js"></script>
+</head>
+<body>
+<nav class="top">
+ <a class="logo" href="./"><b>Remise</b></a>
+ <button class="lang" id="lang" aria-label="Change language">EN</button>
+</nav>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:30px 0}
+.f label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.f select,.f input{width:100%;min-height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--bg)}
+.drop{border:2px dashed var(--ink);padding:28px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:180px}
+.drop.over{background:var(--mint);color:#0b0b0b}
+#err{color:#c00;font-weight:600}
+@media(max-width:820px){.setup{grid-template-columns:1fr}}
+</style>
+<main class="w">
+ <div class="setup noprint">
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <h1 style="font-size:clamp(30px,4vw,44px)" data-en="Scan your customs export" data-fr="Analysez votre export douanier">Analysez votre export douanier</h1>
+   <div class="f"><label for="prof" data-en="Your business" data-fr="Votre entreprise">Votre entreprise</label><select id="prof"></select></div>
+   <div class="f"><label for="client" data-en="Company name (for the report)" data-fr="Nom de l'entreprise (pour le rapport)">Nom de l'entreprise (pour le rapport)</label><input id="client" autocomplete="organization"></div>
+   <p class="note" data-en="In the CARM Client Portal: Financial information → Transaction history → Export to CSV. A broker's entry report with a surtax column works too." data-fr="Dans le Portail client de la GCRA : Renseignements financiers → Historique des transactions → Exporter en CSV. Un rapport de votre courtier avec une colonne de surtaxe fonctionne aussi.">Dans le Portail client de la GCRA : Renseignements financiers → Historique des transactions → Exporter en CSV. Un rapport de votre courtier avec une colonne de surtaxe fonctionne aussi.</p>
+  </div>
+  <div class="drop" id="drop">
+   <strong data-en="Drop your CSV here" data-fr="Déposez votre CSV ici">Déposez votre CSV ici</strong>
+   <label class="btn" for="file" data-en="Choose a file" data-fr="Choisir un fichier">Choisir un fichier</label>
+   <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
+   <button class="btn o" id="sample" data-en="Try the sample file" data-fr="Essayer le fichier exemple">Essayer le fichier exemple</button>
+   <span class="note" data-en="Processed on this device only. Nothing is uploaded." data-fr="Traité sur cet appareil seulement. Rien n'est téléversé.">Traité sur cet appareil seulement. Rien n'est téléversé.</span>
+   <span id="err" role="alert"></span>
+  </div>
+ </div>
+</main>
+
+<style>
+.res{background:var(--mint);color:#0b0b0b;padding:34px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.res .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:end}
+.res .big{font:700 clamp(48px,7vw,88px)/1 'Space Grotesk';letter-spacing:-.02em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.kpis div{border-top:2px solid #0b0b0b;padding-top:6px}
+.kpis b{display:block;font:700 24px 'Space Grotesk'}
+.kpis span{font-size:13px}
+@media(max-width:820px){.res .grid{grid-template-columns:1fr}}
+</style>
+<section class="res" id="res" hidden><div class="w on-mint">
+ <div class="grid">
+  <div><div class="big" id="pot"></div><div style="font-weight:600" id="potl"></div></div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px" class="noprint">
+  <button class="btn" id="dlAdj" data-en="Download adjustment list" data-fr="Télécharger la liste de rajustements">Télécharger la liste de rajustements</button>
+  <button class="btn o" id="dlAll" data-en="Download all results" data-fr="Télécharger tous les résultats">Télécharger tous les résultats</button>
+  <button class="btn o" id="print" data-en="Print report" data-fr="Imprimer le rapport">Imprimer le rapport</button>
+  <a class="btn o" id="mail" hidden data-en="Ask Remise to file it" data-fr="Confier le dépôt à Remise">Confier le dépôt à Remise</a>
+ </div>
+</div></section>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.chip{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.t{display:inline-block;padding:2px 8px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#0b0b0b}
+.t.recoverable{background:var(--mint)}.t.review{background:var(--amber)}.t.relieved,.t.no_surtax{background:#e6e6e6}.t.not_eligible,.t.expired{background:var(--red)}
+tr.d td{background:var(--soft);font-size:14px}
+tr.m{cursor:pointer}
+.urg{color:#c00;font-weight:700}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}.stack td:empty{display:none}}
+</style>
+<section class="w" id="tbl" hidden style="padding-bottom:40px">
+ <div class="chips noprint" id="chips"></div>
+ <p class="note" id="cols"></p>
+ <div class="scroll"><table class="stack"><thead><tr><th data-en="Date" data-fr="Date">Date</th><th data-en="Goods" data-fr="Marchandises">Marchandises</th><th data-en="Surtax" data-fr="Surtaxe">Surtaxe</th><th data-en="Status" data-fr="Statut">Statut</th><th data-en="Code" data-fr="Code">Code</th><th data-en="File before" data-fr="Déposer avant">Déposer avant</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="note" style="margin-top:16px" id="disc"></p>
+</section>
+
+<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.</p></div></footer>
+
+<script src="i18n.js"></script>
+<script>
+{
+const C = window.REMISE_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const T = (en, fr) => RemiseI18n.t(en, fr);
+const LBL = { recoverable: ['Recoverable', 'Récupérable'], review: ['Needs evidence', 'Preuve requise'], relieved: ['Already relieved', 'Déjà allégé'],
+  not_eligible: ['Not eligible', 'Non admissible'], expired: ['Expired', 'Expiré'], no_surtax: ['No surtax', 'Sans surtaxe'] };
+const lbl = s => T(...LBL[s]);
+let rules = null, result = null, filter = 'all', lastText = null, cols = {};
+const money = n => new Intl.NumberFormat(RemiseI18n.lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+const dfmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(RemiseI18n.lang === 'fr' ? 'fr-CA' : 'en-CA', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+function fillProfiles() {
+  const cur = $('prof').value || 'manufacturer';
+  $('prof').innerHTML = Object.entries(rules.profiles).map(([k, v]) => `<option value="${k}">${esc(RemiseI18n.lang === 'fr' ? v.label_fr : v.label_en)}</option>`).join('');
+  $('prof').value = cur;
+}
+
+function run() {
+  if (!lastText) return;
+  $('err').textContent = '';
+  try {
+    const r = Remise.readText(lastText);
+    cols = r.cols;
+    result = Remise.analyse(r.lines, $('prof').value, rules);
+  } catch (e) { $('err').textContent = T('Could not read this file: ', 'Lecture impossible : ') + e.message; return; }
+  render();
+}
+
+function render() {
+  if (!result) return;
+  const s = result.summary, b = s.by_status, fee = s.fee_if_all_recovered;
+  $('res').hidden = $('tbl').hidden = false;
+  $('pot').textContent = new Intl.NumberFormat(RemiseI18n.lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(s.potential_recovery);
+  $('potl').textContent = T('potentially recoverable in this file', 'potentiellement récupérable dans ce fichier');
+  const k = [[money(b.recoverable.amount), T('recoverable now', 'récupérable maintenant')], [money(b.review.amount), T('once end use is documented', "une fois l'usage documenté")],
+    [money(fee), T('Remise fee, only if refunded', 'frais Remise, seulement si remboursé')], [money(s.potential_recovery - fee), T('you keep', 'vous gardez')],
+    [dfmt(s.earliest_conservative_deadline), T('earliest deadline (2-year rule)', 'premier délai (règle de 2 ans)')], [String(s.urgent_lines), T('lines due within 90 days', 'lignes dues dans 90 jours')]];
+  $('kpis').innerHTML = k.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const counts = Remise.STATUSES.filter(st => b[st].count);
+  $('chips').innerHTML = [['all', T('All', 'Tout') + ' · ' + s.lines]].concat(counts.map(st => [st, lbl(st) + ' · ' + b[st].count]))
+    .map(([v, l]) => `<button class="chip" data-f="${v}" aria-pressed="${filter === v}">${esc(l)}</button>`).join('');
+  const names = Object.keys(cols);
+  $('cols').textContent = T('Columns found: ', 'Colonnes trouvées : ') + names.join(', ') + (names.includes('end_use') ? '' : T('. No end-use column: lines are judged from your business type and marked as needing evidence.', ". Aucune colonne d'usage final : les lignes sont jugées selon votre type d'entreprise et marquées « preuve requise »."));
+  const fs = result.findings.filter(f => filter === 'all' || f.status === filter);
+  $('rows').innerHTML = fs.map((f, i) => {
+    const l = f.line, due = f.conservative_deadline;
+    return `<tr class="m" data-i="${i}" tabindex="0" aria-expanded="false"><td data-l="${esc(T('Date', 'Date'))}">${esc(dfmt(l.date))}</td><td data-l="${esc(T('Goods', 'Marchandises'))}">${esc(l.description || l.tariff || '—')}</td>
+      <td class="n" data-l="${esc(T('Surtax', 'Surtaxe'))}">${esc(money(l.surtax))}</td><td data-l="${esc(T('Status', 'Statut'))}"><span class="t ${f.status}">${esc(lbl(f.status))}</span></td>
+      <td data-l="Code">${esc(f.code)}</td><td data-l="${esc(T('File before', 'Déposer avant'))}" class="${f.urgent ? 'urg' : ''}">${(f.status === 'recoverable' || f.status === 'review') ? esc(dfmt(due)) : ''}</td></tr>
+      <tr class="d" hidden><td colspan="6">${esc(f.reason)}${f.documents && f.documents.length ? '<br><strong>' + esc(T('Keep on file: ', 'À conserver : ')) + '</strong>' + esc(f.documents.join(' · ')) : ''}${l.problems.length ? '<br><em>' + esc(l.problems.join(' · ')) + '</em>' : ''}${l.transaction ? '<br>' + esc(T('Transaction ', 'Transaction ')) + esc(l.transaction) + (l.line ? ' / ' + esc(l.line) : '') : ''}</td></tr>`;
+  }).join('');
+  $('disc').textContent = rules.disclaimer + ' ' + T('Reasons are shown in English.', 'Les motifs sont affichés en anglais.');
+  if (C.contactEmail) {
+    const m = $('mail'); m.hidden = false;
+    const body = T(`Hello, our free scan shows ${money(s.potential_recovery)} potentially recoverable over ${s.lines} lines. We'd like to talk about filing.`, `Bonjour, notre analyse gratuite indique ${money(s.potential_recovery)} potentiellement récupérables sur ${s.lines} lignes. Nous aimerions discuter du dépôt.`);
+    m.href = 'mailto:' + C.contactEmail + '?subject=' + encodeURIComponent('Remise — ' + ($('client').value || T('free scan', 'analyse gratuite'))) + '&body=' + encodeURIComponent(body);
+  }
+}
+
+function toCSV(rows) { return rows.map(r => r.map(c => { const s = String(c ?? ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n'); }
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const slug = () => ($('client').value || 'remise').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'remise';
+
+$('dlAdj').addEventListener('click', () => {
+  const rows = [['transaction', 'line', 'tariff_item', 'surtax_refund', 'special_authority_code', 'reason_code', 'file_before', 'status']];
+  for (const f of result.findings) if ((f.status === 'recoverable' || f.status === 'review') && f.category !== 'origin')
+    rows.push([f.line.transaction, f.line.line, f.line.tariff, f.line.surtax.toFixed(2), f.code, rules.adjustment.reason_code_refund, f.conservative_deadline || '', f.status]);
+  download(slug() + '-adjustments.csv', toCSV(rows));
+});
+$('dlAll').addEventListener('click', () => {
+  const rows = [['row', 'date', 'transaction', 'line', 'tariff_item', 'description', 'origin', 'surtax', 'status', 'category', 'code', 'end_use', 'end_use_inferred', 'deadline_4y', 'deadline_2y', 'urgent', 'reason']];
+  for (const f of result.findings) { const l = f.line; rows.push([l.row, l.date, l.transaction, l.line, l.tariff, l.description, l.origin, l.surtax.toFixed(2), f.status, f.category, f.code, f.end_use, f.end_use_inferred ? 'yes' : '', f.deadline || '', f.conservative_deadline || '', f.urgent ? 'yes' : '', f.reason]); }
+  download(slug() + '-remise-results.csv', toCSV(rows));
+});
+$('print').addEventListener('click', () => { filter = 'all'; render(); window.print(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); }
+$('rows').addEventListener('click', e => { const tr = e.target.closest('tr.m'); if (tr) toggle(tr); });
+$('rows').addEventListener('keydown', e => { const tr = e.target.closest('tr.m'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
+$('prof').addEventListener('change', run);
+
+function readFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const buf = new Uint8Array(fr.result);
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1252').decode(buf); }
+    lastText = text; run();
+  };
+  fr.readAsArrayBuffer(file);
+}
+$('file').addEventListener('change', e => e.target.files[0] && readFile(e.target.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+$('sample').addEventListener('click', async () => {
+  try { lastText = await (await fetch('sample.csv')).text(); $('client').value ||= 'Atelier Démo inc.'; run(); }
+  catch (e) { $('err').textContent = T('Sample file unavailable.', 'Fichier exemple indisponible.'); }
+});
+
+fetch('rules.json').then(r => r.json()).then(r => {
+  rules = r;
+  RemiseI18n.init(() => { fillProfiles(); render(); });
+}).catch(() => { $('err').textContent = T('Rules failed to load. Refresh the page.', 'Les règles ne se sont pas chargées. Actualisez la page.'); });
+}
+</script>
+</body>
+</html>

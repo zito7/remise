@@ -1,0 +1,89 @@
+{
+  "version": "2026-12-16",
+  "disclaimer": "Simplified encoding of the United States Surtax Remission Order (2025) and CBSA Customs Notice 25-19. Not legal advice. Verify every claim against the current Order and Notice before filing.",
+  "sources": [
+    {"name": "CBSA Customs Notice 25-19: United States Surtax Remission Order (2025)", "url": "https://www.cbsa-asfc.gc.ca/publications/cn-ad/cn25-19-eng.html"},
+    {"name": "CBSA Customs Notice 26-26: Guidance on Accounting, Correction and Adjustment of Surtax", "url": "https://www.cbsa-asfc.gc.ca/publications/cn-ad/cn26-26-eng.html"},
+    {"name": "SOR/2025-122 United States Surtax Remission Order (2025)", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2025-122/"},
+    {"name": "SOR/2026-235 Order Amending the United States Surtax Remission Order (2025)", "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/sor-dors235-eng.html"},
+    {"name": "Consolidated list of remission on U.S. surtaxes (Finance Canada)", "url": "https://www.canada.ca/en/department-finance/programs/international-trade-finance-policy/canadas-tariff-responses/tariff-relief-canadian-importing-goods-us/consolidated-list-remission-on-us-surtaxes.html"}
+  ],
+  "claim_window": {
+    "years": 4,
+    "conservative_years": 2,
+    "note": "The November 2026 update to Customs Notice 25-19 extends most claims to four years after importation (earlier versions said two). Remise reports both dates and treats anything past the two-year date as urgent until the four-year rule is confirmed for that category."
+  },
+  "adjustment": {
+    "reason_code_refund": "R2-74-1-GR-53",
+    "reason_code_correction": "R5-00-COT",
+    "channel": "CARM Client Portal, EDI or API (adjustment under delegated access)"
+  },
+  "fee": {"contingency_rate": 0.22, "minimum_fee": 500},
+  "end_uses": {
+    "production": "Direct input or machinery used to manufacture or process goods in Canada",
+    "packaging": "Packaging for food or beverages packaged in Canada",
+    "agriculture": "Used in agricultural production in Canada",
+    "vehicle_manufacturing": "Used to manufacture motor vehicles, chassis or their parts",
+    "aerospace_manufacturing": "Used to manufacture aircraft, flight trainers, spacecraft or their parts",
+    "health_care": "Used in medically necessary health care, or sold to a hospital, clinic, lab or long-term care facility",
+    "public_safety": "Used by, or sold to, an eligible public health, safety or security entity",
+    "resale": "Resold in the same condition",
+    "own_use": "Used by the business itself (office, fleet, maintenance)",
+    "unknown": "End use not recorded"
+  },
+  "categories": [
+    {
+      "id": "manufacturing",
+      "section": "s. 3",
+      "code": "25-0466C",
+      "title": "Manufacturing, processing, agricultural production, food and beverage packaging",
+      "end_uses": ["production", "packaging", "agriculture"],
+      "profile_hint": ["manufacturer", "processor", "farm", "food"],
+      "documents": ["Commercial Accounting Declaration (CAD)", "Commercial invoice and purchase order", "Bill of materials or production records showing the good was used in manufacturing, processing or packaging", "NAICS code of the business (31-33 manufacturing, 11 agriculture)"]
+    },
+    {
+      "id": "vehicle_aerospace",
+      "section": "s. 3.1",
+      "code": "25-0466S01",
+      "title": "Manufacture of motor vehicles, chassis, aircraft, flight trainers, spacecraft and their parts",
+      "end_uses": ["vehicle_manufacturing", "aerospace_manufacturing"],
+      "profile_hint": ["auto_parts", "aerospace"],
+      "date_window_note": "Import windows are set by the Order and have changed several times; confirm the current window.",
+      "documents": ["CAD", "Commercial invoice", "Production records linking the good to vehicle or aerospace manufacturing"]
+    },
+    {
+      "id": "health_care",
+      "section": "s. 2",
+      "code": "25-0466B",
+      "title": "Medically necessary health care",
+      "end_uses": ["health_care"],
+      "profile_hint": ["health_supplier", "clinic"],
+      "documents": ["CAD", "Commercial invoice", "Sales records to the eligible facility, or records of use in health care"]
+    },
+    {
+      "id": "public_safety",
+      "section": "s. 1",
+      "code": "25-0466A",
+      "title": "Public health, public safety and national security entities",
+      "end_uses": ["public_safety"],
+      "profile_hint": ["public_safety_supplier"],
+      "documents": ["CAD", "Commercial invoice", "Sales records to the eligible entity (ambulance, fire, police, corrections, DND and similar)"]
+    }
+  ],
+  "profiles": {
+    "manufacturer": {"label_en": "Manufacturer (NAICS 31-33)", "label_fr": "Fabricant (SCIAN 31-33)", "default_end_use": "production"},
+    "processor": {"label_en": "Processor", "label_fr": "Transformateur", "default_end_use": "production"},
+    "food": {"label_en": "Food or beverage producer", "label_fr": "Producteur d'aliments ou de boissons", "default_end_use": "packaging"},
+    "farm": {"label_en": "Farm (NAICS 11)", "label_fr": "Exploitation agricole (SCIAN 11)", "default_end_use": "agriculture"},
+    "auto_parts": {"label_en": "Automotive parts manufacturer", "label_fr": "Fabricant de pièces automobiles", "default_end_use": "vehicle_manufacturing"},
+    "aerospace": {"label_en": "Aerospace manufacturer", "label_fr": "Fabricant aérospatial", "default_end_use": "aerospace_manufacturing"},
+    "health_supplier": {"label_en": "Supplier to hospitals and clinics", "label_fr": "Fournisseur d'hôpitaux et de cliniques", "default_end_use": "health_care"},
+    "clinic": {"label_en": "Clinic, lab or care facility", "label_fr": "Clinique, laboratoire ou centre de soins", "default_end_use": "health_care"},
+    "public_safety_supplier": {"label_en": "Supplier to police, fire or ambulance", "label_fr": "Fournisseur de police, pompiers ou ambulances", "default_end_use": "public_safety"},
+    "distributor": {"label_en": "Distributor or retailer", "label_fr": "Distributeur ou détaillant", "default_end_use": "resale"}
+  },
+  "tariff_schedules": {
+    "note": "Schedule-based remission (codes 25-0466D, 25-0466M, 25-0466E and others) depends on exact tariff items. Load the official consolidated list with `remise schedules import` before relying on these.",
+    "items": []
+  }
+}

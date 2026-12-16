@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remise — récupérez votre surtaxe</title>
+<meta name="description" content="Remise trouve la surtaxe canadienne sur les produits américains que votre entreprise peut se faire rembourser. Analyse gratuite et privée. Aucun remboursement, aucuns frais.">
+<meta property="og:title" content="Remise — get your surtax back">
+<meta property="og:description" content="Find the Canadian counter-tariff surtax your business can recover. Free, private scan. No refund, no fee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+</head>
+<body>
+<nav class="top">
+ <a class="logo" href="./"><b>Remise</b></a>
+ <div style="display:flex;gap:10px;align-items:center">
+  <a class="btn o" href="app.html" data-en="Free scan" data-fr="Analyse gratuite">Analyse gratuite</a>
+  <button class="lang" id="lang" aria-label="Change language">EN</button>
+ </div>
+</nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border-bottom:2px solid var(--ink)}
+.hero .a{padding:48px 18px 40px max(18px,calc((100vw - 1240px)/2 + 18px))}
+.hero h1{font-size:clamp(36px,5.4vw,60px);max-width:13em}
+.hero p.lead{font-size:18px;max-width:34em;margin:18px 0 26px}
+.hero .b{background:var(--mint);color:#0b0b0b;padding:40px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.calc label{font-weight:600;font-size:14px;display:block;margin-top:6px}
+.calc input{width:100%;min-height:48px;padding:0 12px;border:2px solid #0b0b0b;background:#fff;color:#0b0b0b;font:700 22px 'Space Grotesk'}
+.calc .res{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:16px;margin-top:10px}
+.calc .res b{text-align:right;font-family:'Space Grotesk'}
+.calc .keep{font:700 clamp(40px,6vw,64px)/1 'Space Grotesk';margin-top:6px}
+@media(max-width:880px){.hero{grid-template-columns:1fr}.hero .a{padding:36px 18px}}
+</style>
+<header class="hero">
+ <div class="a">
+  <h1 data-en="Get back the surtax you never should have paid." data-fr="Récupérez la surtaxe que vous n'auriez jamais dû payer.">Récupérez la surtaxe que vous n'auriez jamais dû payer.</h1>
+  <p class="lead" data-en="Canada's counter-tariffs on US goods come with relief for manufacturers, food packagers, farms and health-care suppliers. When the right code is missing from your customs declaration, you pay anyway. Remise finds those lines in minutes and files the refunds." data-fr="Les contre-tarifs du Canada sur les produits américains prévoient un allègement pour les fabricants, l'emballage alimentaire, les fermes et les fournisseurs en santé. Quand le bon code manque sur votre déclaration en douane, vous payez quand même. Remise repère ces lignes en quelques minutes et demande les remboursements.">Les contre-tarifs du Canada sur les produits américains prévoient un allègement pour les fabricants, l'emballage alimentaire, les fermes et les fournisseurs en santé. Quand le bon code manque sur votre déclaration en douane, vous payez quand même. Remise repère ces lignes en quelques minutes et demande les remboursements.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+   <a class="btn" href="app.html" data-en="Scan my customs export" data-fr="Analyser mon export douanier">Analyser mon export douanier</a>
+   <a class="btn o" href="#how" data-en="How it works" data-fr="Comment ça marche">Comment ça marche</a>
+  </div>
+  <p class="note" style="margin-top:14px" data-en="Your file never leaves your computer. No refund, no fee." data-fr="Votre fichier ne quitte jamais votre ordinateur. Aucun remboursement, aucuns frais.">Votre fichier ne quitte jamais votre ordinateur. Aucun remboursement, aucuns frais.</p>
+ </div>
+ <div class="b on-mint calc">
+  <h2 style="font-size:24px" data-en="What a missed code costs" data-fr="Ce que coûte un code oublié">Ce que coûte un code oublié</h2>
+  <label for="paid" data-en="Surtax paid on goods you used in production ($)" data-fr="Surtaxe payée sur des biens utilisés en production ($)">Surtaxe payée sur des biens utilisés en production ($)</label>
+  <input id="paid" inputmode="numeric" value="60000">
+  <div class="res"><span data-en="Refund" data-fr="Remboursement">Remboursement</span><b id="c-ref"></b><span data-en="Remise fee" data-fr="Frais Remise">Frais Remise</span><b id="c-fee"></b></div>
+  <div><span data-en="You keep" data-fr="Vous gardez">Vous gardez</span><div class="keep" id="c-keep"></div></div>
+  <p class="note" style="color:#0b0b0b" data-en="Illustration only: eligibility depends on your goods, their use and your records." data-fr="Illustration seulement : l'admissibilité dépend de vos biens, de leur usage et de vos documents.">Illustration seulement : l'admissibilité dépend de vos biens, de leur usage et de vos documents.</p>
+ </div>
+</header>
+
+<style>
+section.s{padding:56px 0;border-bottom:2px solid var(--ink)}
+section.s h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:24px;max-width:22em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px}
+.steps h3{font-size:21px;margin:8px 0 6px}
+.steps .n{display:inline-block;background:var(--mint);color:#0b0b0b;font:700 18px 'Space Grotesk';padding:2px 10px}
+.steps p{margin:0}
+</style>
+<section class="s" id="how"><div class="w">
+ <h2 data-en="Three steps. You only pay if money comes back." data-fr="Trois étapes. Vous payez seulement si l'argent revient.">Trois étapes. Vous payez seulement si l'argent revient.</h2>
+ <div class="steps">
+  <div><span class="n">1</span><h3 data-en="Export" data-fr="Exportez">Exportez</h3><p data-en="Download your transactions as CSV from the CBSA's CARM Client Portal, or ask your broker for an entry report." data-fr="Téléchargez vos transactions en CSV depuis le Portail client de la GCRA de l'ASFC, ou demandez un rapport à votre courtier.">Téléchargez vos transactions en CSV depuis le Portail client de la GCRA de l'ASFC, ou demandez un rapport à votre courtier.</p></div>
+  <div><span class="n">2</span><h3 data-en="Scan" data-fr="Analysez">Analysez</h3><p data-en="Remise checks every line against the remission orders: end use, authorization code, origin and claim deadline. It runs in your browser." data-fr="Remise vérifie chaque ligne selon les décrets de remise : usage final, code d'autorisation, origine et délai de réclamation. Tout se passe dans votre navigateur.">Remise vérifie chaque ligne selon les décrets de remise : usage final, code d'autorisation, origine et délai de réclamation. Tout se passe dans votre navigateur.</p></div>
+  <div><span class="n">3</span><h3 data-en="Recover" data-fr="Récupérez">Récupérez</h3><p data-en="We prepare the adjustment requests and the supporting documents, and file them with our licensed customs broker partner under delegated access." data-fr="Nous préparons les demandes de rajustement et les pièces justificatives, et les déposons avec notre courtier en douane agréé, par accès délégué.">Nous préparons les demandes de rajustement et les pièces justificatives, et les déposons avec notre courtier en douane agréé, par accès délégué.</p></div>
+ </div>
+</div></section>
+
+<style>
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0;border:2px solid var(--ink)}
+.who div{padding:20px;border:1px solid var(--ink)}
+.who h3{font-size:19px;margin-bottom:6px}
+.who code{background:var(--soft);padding:1px 6px;font-size:13px}
+</style>
+<section class="s"><div class="w">
+ <h2 data-en="Who usually has money waiting" data-fr="Qui a généralement de l'argent qui l'attend">Qui a généralement de l'argent qui l'attend</h2>
+ <div class="who">
+  <div><h3 data-en="Manufacturers and processors" data-fr="Fabricants et transformateurs">Fabricants et transformateurs</h3><p data-en="US inputs and machinery used to make goods in Canada." data-fr="Intrants et machinerie américains utilisés pour fabriquer au Canada.">Intrants et machinerie américains utilisés pour fabriquer au Canada.</p><code>25-0466C</code></div>
+  <div><h3 data-en="Food and beverage packaging" data-fr="Emballage d'aliments et de boissons">Emballage d'aliments et de boissons</h3><p data-en="The packaging itself, for products packaged in Canada." data-fr="L'emballage lui-même, pour des produits emballés au Canada.">L'emballage lui-même, pour des produits emballés au Canada.</p><code>25-0466C</code></div>
+  <div><h3 data-en="Farms" data-fr="Fermes">Fermes</h3><p data-en="Goods used in agricultural production." data-fr="Biens utilisés en production agricole.">Biens utilisés en production agricole.</p><code>25-0466C</code></div>
+  <div><h3 data-en="Health-care suppliers" data-fr="Fournisseurs en santé">Fournisseurs en santé</h3><p data-en="Goods for hospitals, clinics, labs and long-term care." data-fr="Biens destinés aux hôpitaux, cliniques, laboratoires et CHSLD.">Biens destinés aux hôpitaux, cliniques, laboratoires et CHSLD.</p><code>25-0466B</code></div>
+  <div><h3 data-en="Public-safety suppliers" data-fr="Fournisseurs en sécurité publique">Fournisseurs en sécurité publique</h3><p data-en="Goods for ambulance, fire, police and corrections." data-fr="Biens destinés aux ambulances, pompiers, police et services correctionnels.">Biens destinés aux ambulances, pompiers, police et services correctionnels.</p><code>25-0466A</code></div>
+  <div><h3 data-en="Anyone charged by mistake" data-fr="Toute entreprise facturée par erreur">Toute entreprise facturée par erreur</h3><p data-en="Surtax applied to goods that are not of US origin." data-fr="Surtaxe appliquée à des biens qui ne sont pas d'origine américaine.">Surtaxe appliquée à des biens qui ne sont pas d'origine américaine.</p></div>
+ </div>
+</div></section>
+
+<style>
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid var(--ink)}
+.price>div{padding:28px}
+.price .m{background:var(--mint);color:#0b0b0b}
+.price .big{font:700 clamp(52px,8vw,88px)/1 'Space Grotesk'}
+.price ul{margin:12px 0 0;padding-left:20px}
+@media(max-width:760px){.price{grid-template-columns:1fr}}
+</style>
+<section class="s" id="price"><div class="w">
+ <h2 data-en="Simple pricing" data-fr="Tarif simple">Tarif simple</h2>
+ <div class="price">
+  <div class="m"><div class="big" id="feeBig">22 %</div><p style="margin:8px 0 0;font-weight:600" data-en="of the refund you actually receive. Nothing up front." data-fr="du remboursement réellement reçu. Rien à payer d'avance.">du remboursement réellement reçu. Rien à payer d'avance.</p></div>
+  <div><ul>
+   <li data-en="Free scan, as many files as you like" data-fr="Analyse gratuite, autant de fichiers que vous voulez">Analyse gratuite, autant de fichiers que vous voulez</li>
+   <li data-en="Claim package with every line, code and document listed" data-fr="Dossier de réclamation avec chaque ligne, code et document requis">Dossier de réclamation avec chaque ligne, code et document requis</li>
+   <li data-en="Filing with a licensed customs broker" data-fr="Dépôt par un courtier en douane agréé">Dépôt par un courtier en douane agréé</li>
+   <li data-en="Monthly check so future imports get relief at the border" data-fr="Vérification mensuelle pour que vos prochaines importations soient allégées à la frontière">Vérification mensuelle pour que vos prochaines importations soient allégées à la frontière</li>
+  </ul></div>
+ </div>
+</div></section>
+
+<style>
+details.q{border-bottom:1px solid var(--line);padding:6px 0}
+details.q summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.q p{margin:0 0 12px;max-width:60em}
+</style>
+<section class="s" id="faq"><div class="w">
+ <h2 data-en="Questions" data-fr="Questions">Questions</h2>
+ <details class="q"><summary data-en="Does my file get uploaded anywhere?" data-fr="Mon fichier est-il envoyé quelque part?">Mon fichier est-il envoyé quelque part?</summary><p data-en="No. The scan runs entirely in your browser. Nothing is sent to us until you decide to work with us." data-fr="Non. L'analyse se fait entièrement dans votre navigateur. Rien ne nous est envoyé tant que vous ne décidez pas de travailler avec nous.">Non. L'analyse se fait entièrement dans votre navigateur. Rien ne nous est envoyé tant que vous ne décidez pas de travailler avec nous.</p></details>
+ <details class="q"><summary data-en="How long do I have to claim?" data-fr="Combien de temps ai-je pour réclamer?">Combien de temps ai-je pour réclamer?</summary><p data-en="The November 2026 update to CBSA Customs Notice 25-19 gives most claims four years from importation. Earlier versions said two years, so Remise flags anything close to the two-year mark as urgent." data-fr="La mise à jour de novembre 2026 de l'avis des douanes 25-19 de l'ASFC accorde quatre ans après l'importation pour la plupart des réclamations. Les versions précédentes parlaient de deux ans; Remise signale donc comme urgent tout ce qui approche de deux ans.">La mise à jour de novembre 2026 de l'avis des douanes 25-19 de l'ASFC accorde quatre ans après l'importation pour la plupart des réclamations. Les versions précédentes parlaient de deux ans; Remise signale donc comme urgent tout ce qui approche de deux ans.</p></details>
+ <details class="q"><summary data-en="Is this risky?" data-fr="Est-ce risqué?">Est-ce risqué?</summary><p data-en="A claim without proper records can be reassessed with interest and penalties. That's why each line in your package lists the documents you need, and why lines without a recorded end use are marked 'needs evidence' rather than counted as sure." data-fr="Une réclamation sans documents adéquats peut être réévaluée avec intérêts et pénalités. C'est pourquoi chaque ligne de votre dossier indique les documents requis, et pourquoi les lignes sans usage final inscrit sont marquées « preuve requise » plutôt que comptées comme certaines.">Une réclamation sans documents adéquats peut être réévaluée avec intérêts et pénalités. C'est pourquoi chaque ligne de votre dossier indique les documents requis, et pourquoi les lignes sans usage final inscrit sont marquées « preuve requise » plutôt que comptées comme certaines.</p></details>
+ <details class="q"><summary data-en="My broker already handles customs. Why you?" data-fr="Mon courtier s'occupe déjà des douanes. Pourquoi vous?">Mon courtier s'occupe déjà des douanes. Pourquoi vous?</summary><p data-en="Brokers clear thousands of shipments and rarely know how each good is used once it's in your plant. Remise is a second look at what was already paid, and it works with any broker." data-fr="Les courtiers dédouanent des milliers d'envois et savent rarement comment chaque bien est utilisé dans votre usine. Remise jette un deuxième regard sur ce qui a déjà été payé, quel que soit votre courtier.">Les courtiers dédouanent des milliers d'envois et savent rarement comment chaque bien est utilisé dans votre usine. Remise jette un deuxième regard sur ce qui a déjà été payé, quel que soit votre courtier.</p></details>
+</div></section>
+
+<section class="s" id="contact" style="background:var(--mint);color:#0b0b0b"><div class="w on-mint">
+ <h2 data-en="Find out in five minutes." data-fr="Sachez-le en cinq minutes.">Sachez-le en cinq minutes.</h2>
+ <div style="display:flex;gap:12px;flex-wrap:wrap">
+  <a class="btn" href="app.html" data-en="Start the free scan" data-fr="Lancer l'analyse gratuite">Lancer l'analyse gratuite</a>
+  <a class="btn o" id="mail" hidden data-en="Email us" data-fr="Écrivez-nous">Écrivez-nous</a>
+  <a class="btn o" id="book" hidden data-en="Book a 15-minute call" data-fr="Réserver un appel de 15 minutes">Réserver un appel de 15 minutes</a>
+ </div>
+ <p id="mailtxt" style="margin:12px 0 0;font-weight:600"></p>
+</div></section>
+
+<footer><div class="w">
+ <p data-en="Remise is not a law firm or a customs broker. Claims are filed with a licensed broker partner. Rules follow CBSA Customs Notice 25-19 and the United States Surtax Remission Order (2025); always confirm the current versions." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les réclamations sont déposées avec un courtier agréé partenaire. Les règles suivent l'avis des douanes 25-19 de l'ASFC et le Décret de remise de surtaxes sur les produits des États-Unis (2025); confirmez toujours les versions en vigueur.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les réclamations sont déposées avec un courtier agréé partenaire. Les règles suivent l'avis des douanes 25-19 de l'ASFC et le Décret de remise de surtaxes sur les produits des États-Unis (2025); confirmez toujours les versions en vigueur.</p>
+ <p>© <span id="yr"></span> Remise</p>
+</div></footer>
+
+<script src="i18n.js"></script>
+<script>
+{
+const C = window.REMISE_CONFIG || {}, rate = C.feeRate || 0.22;
+const fmt = n => new Intl.NumberFormat(document.documentElement.lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);
+function calc() {
+  const v = parseFloat(String(document.getElementById('paid').value).replace(/[^\d.]/g, '')) || 0;
+  document.getElementById('c-ref').textContent = fmt(v);
+  document.getElementById('c-fee').textContent = fmt(v * rate);
+  document.getElementById('c-keep').textContent = fmt(v * (1 - rate));
+}
+document.getElementById('paid').addEventListener('input', calc);
+document.getElementById('feeBig').textContent = Math.round(rate * 100) + ' %';
+document.getElementById('yr').textContent = new Date().getFullYear();
+if (C.contactEmail) { const m = document.getElementById('mail'); m.hidden = false; m.href = 'mailto:' + C.contactEmail; document.getElementById('mailtxt').textContent = C.contactEmail; }
+if (C.bookingUrl) { const b = document.getElementById('book'); b.hidden = false; b.href = C.bookingUrl; }
+RemiseI18n.init(calc);
+}
+</script>
+</body>
+</html>
