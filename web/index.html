@@ -17,6 +17,7 @@
 <nav class="top">
  <a class="logo" href="./"><b>Remise</b></a>
  <div style="display:flex;gap:10px;align-items:center">
+  <a class="btn o" href="us.html" data-en="US tariffs" data-fr="Tarifs É.-U.">Tarifs É.-U.</a>
   <a class="btn o" href="app.html" data-en="Free scan" data-fr="Analyse gratuite">Analyse gratuite</a>
   <button class="lang" id="lang" aria-label="Change language">EN</button>
  </div>
@@ -54,6 +55,25 @@
   <p class="note" style="color:#0b0b0b" data-en="Illustration only: eligibility depends on your goods, their use and your records." data-fr="Illustration seulement : l'admissibilité dépend de vos biens, de leur usage et de vos documents.">Illustration seulement : l'admissibilité dépend de vos biens, de leur usage et de vos documents.</p>
  </div>
 </header>
+
+<style>
+.us{background:#0b0b0b;color:#f3f3f3;padding:52px 0;border-bottom:2px solid var(--ink)}
+.us .g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:30px;align-items:center}
+.us h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:14px}
+.us p{color:#d6d6d6;max-width:38em;margin:0 0 18px}
+.us .dl{border:2px solid var(--mint);padding:22px}
+.us .dl b{display:block;font:700 clamp(36px,5vw,54px)/1 'Space Grotesk';color:var(--mint)}
+.us .btn{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+@media(max-width:820px){.us .g{grid-template-columns:1fr}}
+</style>
+<section class="us" id="us"><div class="w g">
+ <div>
+  <h2 data-en="You export to the US? Your IEEPA tariffs can be refunded." data-fr="Vous exportez aux États-Unis? Vos tarifs IEEPA peuvent être remboursés.">Vous exportez aux États-Unis? Vos tarifs IEEPA peuvent être remboursés.</h2>
+  <p data-en="The US Supreme Court struck down the IEEPA tariffs in February 2026. If your company was the importer of record, the duties paid between February 2025 and February 2026 can come back. Remise reads your ACE export, sorts every entry by refund route, and prepares the CAPE files." data-fr="La Cour suprême des États-Unis a invalidé les tarifs IEEPA en février 2026. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.">La Cour suprême des États-Unis a invalidé les tarifs IEEPA en février 2026. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.</p>
+  <a class="btn" href="us.html" data-en="Scan my US entries" data-fr="Analyser mes entrées américaines">Analyser mes entrées américaines</a>
+ </div>
+ <div class="dl"><b id="usdl">4 févr. 2027</b><p style="margin:8px 0 0" data-en="Conservative last day to go to court for entries that are already finally liquidated (Canada, Mexico and China fentanyl tariffs). Unliquidated entries go through CAPE, which has no deadline." data-fr="Dernier jour prudent pour aller en cour pour les entrées déjà liquidées de façon finale (tarifs « fentanyl » sur le Canada, le Mexique et la Chine). Les entrées non liquidées passent par CAPE, sans date limite.">Dernier jour prudent pour aller en cour pour les entrées déjà liquidées de façon finale (tarifs « fentanyl » sur le Canada, le Mexique et la Chine). Les entrées non liquidées passent par CAPE, sans date limite.</p></div>
+</div></section>
 
 <style>
 section.s{padding:56px 0;border-bottom:2px solid var(--ink)}
@@ -101,7 +121,7 @@ section.s h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:24px;max-width:22em}
 <section class="s" id="price"><div class="w">
  <h2 data-en="Simple pricing" data-fr="Tarif simple">Tarif simple</h2>
  <div class="price">
-  <div class="m"><div class="big" id="feeBig">22 %</div><p style="margin:8px 0 0;font-weight:600" data-en="of the refund you actually receive. Nothing up front." data-fr="du remboursement réellement reçu. Rien à payer d'avance.">du remboursement réellement reçu. Rien à payer d'avance.</p></div>
+  <div class="m"><div class="big" id="feeBig">22 %</div><p style="margin:8px 0 0;font-weight:600" data-en="of the Canadian surtax refund you actually receive. Nothing up front." data-fr="du remboursement de surtaxe canadienne réellement reçu. Rien à payer d'avance.">du remboursement de surtaxe canadienne réellement reçu. Rien à payer d'avance.</p><p style="margin:10px 0 0" data-en="15% of US IEEPA refunds received, because the amounts are larger." data-fr="15 % des remboursements de tarifs américains IEEPA reçus, parce que les montants sont plus gros.">15 % des remboursements de tarifs américains IEEPA reçus, parce que les montants sont plus gros.</p></div>
   <div><ul>
    <li data-en="Free scan, as many files as you like" data-fr="Analyse gratuite, autant de fichiers que vous voulez">Analyse gratuite, autant de fichiers que vous voulez</li>
    <li data-en="Claim package with every line, code and document listed" data-fr="Dossier de réclamation avec chaque ligne, code et document requis">Dossier de réclamation avec chaque ligne, code et document requis</li>
@@ -155,7 +175,7 @@ document.getElementById('feeBig').textContent = Math.round(rate * 100) + ' %';
 document.getElementById('yr').textContent = new Date().getFullYear();
 if (C.contactEmail) { const m = document.getElementById('mail'); m.hidden = false; m.href = 'mailto:' + C.contactEmail; document.getElementById('mailtxt').textContent = C.contactEmail; }
 if (C.bookingUrl) { const b = document.getElementById('book'); b.hidden = false; b.href = C.bookingUrl; }
-RemiseI18n.init(calc);
+RemiseI18n.init(l => { calc(); document.getElementById('usdl').textContent = new Date('2027-02-04T12:00:00').toLocaleDateString(l === 'fr' ? 'fr-CA' : 'en-CA', { year: 'numeric', month: 'short', day: 'numeric' }); });
 }
 </script>
 </body>

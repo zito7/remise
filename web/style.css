@@ -19,3 +19,4 @@ nav.top{display:flex;justify-content:space-between;align-items:center;gap:12px;p
 footer{border-top:2px solid var(--ink);padding:24px 18px;font-size:14px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{nav.top,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
+nav.top .btn{white-space:nowrap}@media(max-width:480px){nav.top .btn{min-height:40px;padding:0 10px;font-size:14px}}

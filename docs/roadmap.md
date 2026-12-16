@@ -7,7 +7,13 @@
 - Command line that writes an Excel claim package
 - Bilingual landing page
 
-## Next (v0.2, first clients)
+## Done in v0.2
+
+- US IEEPA refund module: route per entry (CAPE, protest, court), deadlines, CAPE files per importer, a list of entries already filed, and a web page
+- Spreadsheet formula injection blocked in every export
+- Money, date and delimiter parsing hardened, and checked by fuzz tests across both engines
+
+## Next (first clients)
 
 - [ ] Reasons and document lists in French
 - [ ] Load the official tariff-item schedules automatically from Finance Canada's consolidated list

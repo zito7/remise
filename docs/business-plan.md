@@ -57,6 +57,12 @@ The model is in `docs/model.py`. Run it with `python docs/model.py`.
 
 All three are illustrative and not forecasts. They exclude the earlier steel, aluminum and auto surtaxes, the 2025 back-book and monitoring revenue. Each of those is upside.
 
+## Second product: US IEEPA refunds
+
+The same clients often export to the US. If they were the importer of record, the IEEPA duties they paid between February 2025 and February 2026 are refundable (see `us-ieepa-refunds.md`). Remise sorts every entry into a CAPE declaration, a protest or a court action, and writes the CAPE files. The fee is 15% of refunds received.
+
+The pitch has a real deadline: **February 4, 2027** is the conservative last day to go to court for finally liquidated entries under the Canada fentanyl tariffs. One meeting, two refunds.
+
 ## Competition
 
 - **Customs brokers** (GHY, Livingston, Cole, PCB, C.H. Robinson) offer surtax recovery to their own clients. They are busy, they rarely know how goods are used inside the plant, and they don't audit their own work.

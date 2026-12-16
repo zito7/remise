@@ -26,24 +26,23 @@
 
   function parseMoney(raw) {
     if (raw == null) return 0;
-    let s = String(raw).trim().replace(/[  ]/g, ' ');
+    let s = String(raw).trim();
     if (!s) return 0;
     const neg = (s.startsWith('(') && s.endsWith(')')) || s.startsWith('-');
-    s = s.replace(/[^\d,.\s]/g, '').trim().replace(/ /g, '');
-    if (s.includes(',') && s.includes('.')) {
-      s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-    } else if (s.includes(',')) {
-      const i = s.lastIndexOf(','), tail = s.slice(i + 1);
-      s = (tail.length === 1 || tail.length === 2) ? s.slice(0, i).replace(/,/g, '') + '.' + tail : s.replace(/,/g, '');
-    }
-    if (!s) return 0;
+    s = s.replace(/[^\d,.]/g, '');
+    const i = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+    const tail = i >= 0 ? s.length - i - 1 : 0;
+    if (i >= 0 && tail >= 1 && tail <= 2 && s.split(s[i]).length === 2) s = s.slice(0, i).replace(/[,.]/g, '') + '.' + s.slice(i + 1);
+    else s = s.replace(/[,.]/g, '');
+    if (!s || s === '.') return 0;
     const v = parseFloat(s);
+    if (v >= 1e12) return 0; // a misread cell (an HTS number, a date), not an amount
     return neg ? -v : v;
   }
 
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
     janv: 1, fevr: 2, mars: 3, avr: 4, mai: 5, juin: 6, juil: 7, aout: 8, sept: 9 };
-  const ymd = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCMonth() === m - 1 ? iso(t) : null; };
+  const ymd = (y, m, d) => { if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1) return null; const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCMonth() === m - 1 ? iso(t) : null; };
   const iso = t => t.toISOString().slice(0, 10);
 
   function parseDate(raw) {
@@ -72,7 +71,7 @@
   function splitCSV(text) {
     text = text.replace(/^﻿/, '');
     const first = text.split(/\r?\n/)[0] || '';
-    const delim = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+    const delim = [',', ';', '\t'].reduce((best, d) => (first.split(d).length > first.split(best).length ? d : best), ',');
     const rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
@@ -156,6 +155,6 @@
       urgent_lines: findings.filter(f => f.urgent).length, earliest_conservative_deadline: ds[0] || null } };
   }
 
-  const api = { mapColumns, parseMoney, parseDate, readText, classify, analyse, addYears, STATUSES };
+  const api = { mapColumns, parseMoney, parseDate, readText, classify, analyse, addYears, STATUSES, _splitCSV: splitCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Remise = api;
 })(typeof window !== 'undefined' ? window : globalThis);

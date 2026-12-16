@@ -7,7 +7,8 @@ Canada charges a surtax of 15% to 50% on many US goods. Relief exists for manufa
 - **Private:** the web scan runs entirely in the browser. No file is uploaded.
 - **Bilingual:** French and English.
 - **Careful:** lines without a recorded end use are marked "needs evidence", and both the two-year and four-year deadlines are shown.
-- **Tested:** 46 Python tests, plus parity tests that keep the browser engine identical to the Python engine.
+- **Two refunds, one client:** Canadian surtax on US goods (`app.html`), and US IEEPA tariffs that Canadian importers of record paid (`us.html`).
+- **Tested:** 71 Python tests, plus browser parity and fuzz tests. Thousands of random files must give identical results in both engines.
 
 ## Try it
 
@@ -22,6 +23,7 @@ remise analyze examples/sample_carm_export.csv --profile manufacturer --out repo
 This writes `report/remise-report.xlsx` (sheets: Summary, Lines, Adjustments, Documents, Sources), `report/adjustments.csv` and `report/summary.md`.
 
 ```
+remise us examples/sample_ace_entries.csv --out us-report/   # US IEEPA refunds + CAPE files
 remise profiles                              # list business types
 remise schedules official_list.csv --out rules.json   # load tariff-item schedules
 remise analyze export.csv --profile food --rules rules.json --json
@@ -62,6 +64,7 @@ node --test tests/js/parity.test.mjs
 
 | Document | What it covers |
 |---|---|
+| [US IEEPA refunds](docs/us-ieepa-refunds.md) | Routes (CAPE, protest, court), deadlines, CAPE file rules |
 | [Business plan](docs/business-plan.md) | Market, pricing, unit economics, competition, 90-day plan |
 | [Revenue model](docs/model.py) | Scenario model you can rerun with your own assumptions |
 | [Sales playbook](docs/sales-playbook.md) | Target clients, FR/EN emails, call script, objections |

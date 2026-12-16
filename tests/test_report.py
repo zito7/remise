@@ -56,3 +56,17 @@ def test_cli_schedules(tmp_path):
     out = tmp_path / "rules.json"
     assert main(["schedules", str(src), "--out", str(out)]) == 0
     assert '"25-0466D"' in out.read_text("utf-8")
+
+
+def test_formula_injection_is_neutralised(tmp_path):
+    from remise.ingest import read_text, safe_cell
+    assert safe_cell("=HYPERLINK(\"http://x\")") == "'=HYPERLINK(\"http://x\")"
+    assert safe_cell("-12.50") == "-12.50" and safe_cell("-cmd") == "'-cmd" and safe_cell(5) == 5
+    lines, _ = read_text('Date,Description,Transaction,Surtax,End Use\n2026-10-01,"=1+1",@SUM(A1),100,production\n')
+    a = analyse(lines, "manufacturer", RULES, date(2026, 12, 16))
+    wb = load_workbook(write_xlsx(a, RULES, tmp_path / "x.xlsx"))
+    row = [c.value for c in wb["Lines"][2]]
+    assert "'=1+1" in row and "'@SUM(A1)" in row
+    assert all(c.data_type != "f" for r in wb["Lines"].iter_rows() for c in r)
+    adj = write_adjustments_csv(a, RULES, tmp_path / "a.csv").read_text("utf-8")
+    assert "'@SUM(A1)" in adj

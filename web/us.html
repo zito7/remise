@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remise — tarifs américains</title>
+<meta name="description" content="Trouvez les tarifs américains IEEPA remboursables dans votre export ACE et préparez vos fichiers CAPE. Tout se passe dans votre navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="us-engine.js"></script>
+</head>
+<body>
+<nav class="top">
+ <a class="logo" href="./"><b>Remise</b></a>
+ <div style="display:flex;gap:10px;align-items:center"><a class="btn o" href="app.html" data-en="Canadian surtax" data-fr="Surtaxe canadienne">Surtaxe canadienne</a><button class="lang" id="lang" aria-label="Change language">EN</button></div>
+</nav>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:30px 0}
+.f label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.f select,.f input{width:100%;min-height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--bg)}
+.drop{border:2px dashed var(--ink);padding:28px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:180px}
+.drop.over{background:var(--mint);color:#0b0b0b}
+#err{color:#c00;font-weight:600}
+@media(max-width:820px){.setup{grid-template-columns:1fr}}
+</style>
+<main class="w">
+ <div class="setup noprint">
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <h1 style="font-size:clamp(30px,4vw,44px)" data-en="Get your US tariffs back" data-fr="Récupérez vos tarifs américains">Récupérez vos tarifs américains</h1>
+   <p style="margin:0" data-en="The US Supreme Court struck down the IEEPA tariffs. If your company was the importer of record, the duties you paid can be refunded. This scan finds them in your ACE export and prepares the CAPE files." data-fr="La Cour suprême des États-Unis a invalidé les tarifs IEEPA. Si votre entreprise était l'importateur officiel, les droits payés peuvent être remboursés. Cette analyse les trouve dans votre export ACE et prépare les fichiers CAPE.">La Cour suprême des États-Unis a invalidé les tarifs IEEPA. Si votre entreprise était l'importateur officiel, les droits payés peuvent être remboursés. Cette analyse les trouve dans votre export ACE et prépare les fichiers CAPE.</p>
+   <p class="note" style="margin:0" data-en="Only the importer of record, or the broker that filed for it, can claim. If your US customer was the importer of record, they must file." data-fr="Seul l'importateur officiel, ou le courtier qui a déposé pour lui, peut réclamer. Si votre client américain était l'importateur officiel, c'est lui qui doit déposer.">Seul l'importateur officiel, ou le courtier qui a déposé pour lui, peut réclamer. Si votre client américain était l'importateur officiel, c'est lui qui doit déposer.</p>
+   <div class="f"><label for="client" data-en="Company name (for the report)" data-fr="Nom de l'entreprise (pour le rapport)">Nom de l'entreprise (pour le rapport)</label><input id="client" autocomplete="organization"></div>
+   <div class="f"><label for="filed" data-en="Entry numbers already sent in a CAPE declaration (optional, one per line)" data-fr="Numéros d'entrée déjà envoyés dans une déclaration CAPE (facultatif, un par ligne)">Numéros d'entrée déjà envoyés dans une déclaration CAPE (facultatif, un par ligne)</label><textarea id="filed" rows="3" style="width:100%;border:2px solid var(--ink);padding:10px;background:var(--bg);font:14px ui-monospace,monospace"></textarea></div>
+   <p class="note" data-en="In the ACE Portal, run report ES-003 (Entry Summary Line Details) with the HTS number, line duty, liquidation date and status columns, and save it as CSV. Your customs broker can also send it." data-fr="Dans le portail ACE, lancez le rapport ES-003 (Entry Summary Line Details) avec le numéro HTS, les droits par ligne, la date et le statut de liquidation, puis enregistrez-le en CSV. Votre courtier en douane peut aussi vous l'envoyer.">Dans le portail ACE, lancez le rapport ES-003 (Entry Summary Line Details) avec le numéro HTS, les droits par ligne, la date et le statut de liquidation, puis enregistrez-le en CSV. Votre courtier en douane peut aussi vous l'envoyer.</p>
+  </div>
+  <div class="drop" id="drop">
+   <strong data-en="Drop your ACE export here" data-fr="Déposez votre export ACE ici">Déposez votre export ACE ici</strong>
+   <label class="btn" for="file" data-en="Choose a file" data-fr="Choisir un fichier">Choisir un fichier</label>
+   <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
+   <button class="btn o" id="sample" data-en="Try the sample file" data-fr="Essayer le fichier exemple">Essayer le fichier exemple</button>
+   <span class="note" data-en="Processed on this device only. Nothing is uploaded." data-fr="Traité sur cet appareil seulement. Rien n'est téléversé.">Traité sur cet appareil seulement. Rien n'est téléversé.</span>
+   <span id="err" role="alert"></span>
+  </div>
+ </div>
+</main>
+
+<style>
+.res{background:var(--mint);color:#0b0b0b;padding:34px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.res .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:end}
+.res .big{font:700 clamp(48px,7vw,88px)/1 'Space Grotesk';letter-spacing:-.02em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.kpis div{border-top:2px solid #0b0b0b;padding-top:6px}
+.kpis b{display:block;font:700 24px 'Space Grotesk'}
+.kpis span{font-size:13px}
+@media(max-width:820px){.res .grid{grid-template-columns:1fr}}
+</style>
+<section class="res" id="res" hidden><div class="w on-mint">
+ <div class="grid">
+  <div><div class="big" id="pot"></div><div style="font-weight:600" id="potl"></div></div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px" class="noprint" id="acts">
+  <span id="capeBtns" style="display:contents"></span>
+  <button class="btn o" id="dlAll" data-en="Download all results" data-fr="Télécharger tous les résultats">Télécharger tous les résultats</button>
+  <button class="btn o" id="print" data-en="Print report" data-fr="Imprimer le rapport">Imprimer le rapport</button>
+  <a class="btn o" id="mail" hidden data-en="Ask Remise to handle it" data-fr="Confier le dossier à Remise">Confier le dossier à Remise</a>
+ </div>
+</div></section>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.chip{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.t{display:inline-block;padding:2px 8px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#0b0b0b}
+.t.recoverable{background:var(--mint)}.t.review{background:var(--amber)}.t.relieved,.t.no_surtax{background:#e6e6e6}.t.not_eligible,.t.expired{background:var(--red)}
+tr.d td{background:var(--soft);font-size:14px}
+tr.m{cursor:pointer}
+.urg{color:#c00;font-weight:700}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}.stack td:empty{display:none}}
+</style>
+<section class="w" id="tbl" hidden style="padding-bottom:40px">
+ <div class="chips noprint" id="chips"></div>
+ <p class="note" id="cols"></p>
+ <div class="scroll"><table class="stack"><thead><tr><th data-en="Entry" data-fr="Entrée">Entrée</th><th data-en="IEEPA duty" data-fr="Droits IEEPA">Droits IEEPA</th><th data-en="What to do" data-fr="Quoi faire">Quoi faire</th><th data-en="Deadline" data-fr="Date limite">Date limite</th><th data-en="Importer" data-fr="Importateur">Importateur</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="note" style="margin-top:16px" id="disc"></p>
+</section>
+
+<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Only the importer of record or its authorized customs broker can file a CAPE declaration or a protest. Court actions need a trade lawyer. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.</p></div></footer>
+
+<script src="i18n.js"></script>
+<script>
+{
+const C = window.REMISE_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const T = (en, fr) => RemiseI18n.t(en, fr);
+const LBL = { cape: ['File in CAPE', 'Déposer dans CAPE'], protest: ['File a protest', 'Déposer une contestation'], cit: ['Court action (lawyer)', 'Action en cour (avocat)'],
+  review: ['Check first', 'À vérifier'], expired: ['Past deadline', 'Délai dépassé'], no_ieepa: ['No IEEPA duty', 'Aucun droit IEEPA'], invalid: ['Invalid entry number', "Numéro d'entrée invalide"] };
+const CLS = { cape: 'recoverable', protest: 'review', cit: 'review', review: 'review', expired: 'expired', no_ieepa: 'no_surtax', invalid: 'not_eligible' };
+const lbl = r => T(...LBL[r]);
+let rules = null, result = null, files = {}, filter = 'all', lastText = null, cols = {};
+const loc = () => RemiseI18n.lang === 'fr' ? 'fr-CA' : 'en-CA';
+const usd = (n, d = 2) => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
+const dfmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(loc(), { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+function run() {
+  if (!lastText) return;
+  $('err').textContent = '';
+  try {
+    const r = RemiseUS.readText(lastText);
+    cols = r.cols;
+    result = RemiseUS.analyse(r.lines, r.cols, rules);
+    const filed = $('filed').value.split(/[\s,;]+/).filter(Boolean);
+    files = RemiseUS.capeFiles(result, rules, filed);
+  } catch (e) { $('err').textContent = T('Could not read this file: ', 'Lecture impossible : ') + e.message; return; }
+  render();
+}
+
+function render() {
+  if (!result) return;
+  const s = result.summary, b = s.by_route, fee = s.fee_if_all_recovered;
+  $('res').hidden = $('tbl').hidden = false;
+  $('pot').textContent = usd(s.potential_recovery, 0);
+  $('potl').textContent = T('in IEEPA duties potentially refundable', 'en droits IEEPA potentiellement remboursables');
+  const k = [[usd(b.cape.amount, 0), T('file in CAPE now', 'à déposer dans CAPE maintenant')], [usd(b.protest.amount, 0), T('needs a protest', 'exige une contestation')],
+    [usd(b.cit.amount, 0), T('needs a court action', 'exige une action en cour')], [usd(fee, 0), T('Remise fee, only if refunded', 'frais Remise, seulement si remboursé')],
+    [dfmt(s.earliest_deadline), T('earliest deadline', 'premier délai')], [String(s.urgent_entries), T('entries due within 60 days', 'entrées dues dans 60 jours')]];
+  if (s.unknown_amount_entries) k.push([String(s.unknown_amount_entries), T('entries with an IEEPA number but no readable amount', 'entrées avec code IEEPA sans montant lisible')]);
+  $('kpis').innerHTML = k.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const names = Object.keys(files);
+  $('capeBtns').innerHTML = names.length ? names.map((n, i) => `<button class="btn${i ? ' o' : ''}" data-file="${esc(n)}">${esc(T('Download ', 'Télécharger ') + n)}</button>`).join('')
+    : `<span style="align-self:center;font-weight:600">${esc(T('No new entries for CAPE.', 'Aucune nouvelle entrée pour CAPE.'))}</span>`;
+  const counts = RemiseUS.ROUTES.filter(r => b[r].count);
+  $('chips').innerHTML = [['all', T('All', 'Tout') + ' · ' + s.entries]].concat(counts.map(r => [r, lbl(r) + ' · ' + b[r].count]))
+    .map(([v, l]) => `<button class="chip" data-f="${v}" aria-pressed="${filter === v}">${esc(l)}</button>`).join('');
+  $('cols').textContent = T('Columns found: ', 'Colonnes trouvées : ') + Object.keys(cols).join(', ') + (s.importers.length > 1 ? T(` · ${s.importers.length} importer numbers: one CAPE file per importer.`, ` · ${s.importers.length} numéros d'importateur : un fichier CAPE par importateur.`) : '');
+  const es = result.entries.filter(e => filter === 'all' || e.route === filter);
+  $('rows').innerHTML = es.map(e => `<tr class="m" tabindex="0" aria-expanded="false"><td data-l="${esc(T('Entry', 'Entrée'))}">${esc(e.entry || e.entry_raw)}</td>
+    <td class="n" data-l="${esc(T('IEEPA duty', 'Droits IEEPA'))}">${e.ieepa_duty === null ? '?' : esc(usd(e.ieepa_duty))}</td>
+    <td data-l="${esc(T('What to do', 'Quoi faire'))}"><span class="t ${CLS[e.route]}">${esc(lbl(e.route))}</span></td>
+    <td data-l="${esc(T('Deadline', 'Date limite'))}" class="${e.urgent ? 'urg' : ''}">${e.deadline ? esc(dfmt(e.deadline)) + (e.days_left !== null ? ' · ' + esc(e.days_left) + T(' d', ' j') : '') : ''}</td>
+    <td data-l="${esc(T('Importer', 'Importateur'))}">${esc(e.importer)}</td></tr>
+    <tr class="d" hidden><td colspan="5">${esc(e.reason)}${e.ieepa_codes.length ? '<br><strong>IEEPA: </strong>' + esc(e.ieepa_codes.join(' · ')) : ''}${e.problems.length ? '<br><em>' + esc(e.problems.join(' · ')) + '</em>' : ''}<br>${esc(T('Rows ', 'Lignes '))}${esc(e.rows.join(', '))}</td></tr>`).join('');
+  $('disc').textContent = rules.disclaimer + ' ' + T('Reasons are shown in English.', 'Les motifs sont affichés en anglais.');
+  if (C.contactEmail) {
+    const m = $('mail'); m.hidden = false;
+    const body = T(`Hello, our scan shows ${usd(s.potential_recovery)} in potentially refundable IEEPA duties over ${s.entries} entries. We'd like to talk.`, `Bonjour, notre analyse indique ${usd(s.potential_recovery)} en droits IEEPA potentiellement remboursables sur ${s.entries} entrées. Nous aimerions en discuter.`);
+    m.href = 'mailto:' + C.contactEmail + '?subject=' + encodeURIComponent('Remise US — ' + ($('client').value || T('scan', 'analyse'))) + '&body=' + encodeURIComponent(body);
+  }
+}
+
+function download(name, text, bom) {
+  const url = URL.createObjectURL(new Blob([(bom ? '﻿' : '') + text], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const q = v => { let s = String(v ?? ''); if (/^[=+@\t\r]/.test(s) || /^-(?!\d)/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+$('capeBtns').addEventListener('click', e => { const b = e.target.closest('[data-file]'); if (b) download(b.dataset.file, files[b.dataset.file], false); });
+$('dlAll').addEventListener('click', () => {
+  const rows = [['entry_number', 'importer', 'entry_date', 'liquidation_date', 'liquidation_status', 'ieepa_codes', 'ieepa_duty', 'route', 'program', 'deadline', 'days_left', 'urgent', 'problems', 'reason']];
+  for (const e of result.entries) rows.push([e.entry || e.entry_raw, e.importer, e.entry_date || '', e.liq_date || '', e.liq_status, e.ieepa_codes.join(' '), e.ieepa_duty === null ? '' : e.ieepa_duty.toFixed(2), e.route, e.program, e.deadline || '', e.days_left ?? '', e.urgent ? 'yes' : '', e.problems.join(' | '), e.reason]);
+  download('remise-us-results.csv', rows.map(r => r.map(q).join(',')).join('\r\n'), true);
+});
+$('print').addEventListener('click', () => { filter = 'all'; render(); window.print(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); }
+$('rows').addEventListener('click', e => { const tr = e.target.closest('tr.m'); if (tr) toggle(tr); });
+$('rows').addEventListener('keydown', e => { const tr = e.target.closest('tr.m'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
+$('filed').addEventListener('change', run);
+function readFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => { const buf = new Uint8Array(fr.result); let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1252').decode(buf); }
+    lastText = text; run(); };
+  fr.readAsArrayBuffer(file);
+}
+$('file').addEventListener('change', e => e.target.files[0] && readFile(e.target.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+$('sample').addEventListener('click', async () => {
+  try { lastText = await (await fetch('sample-us.csv')).text(); $('client').value ||= 'Atelier Démo inc.'; run(); }
+  catch (e) { $('err').textContent = T('Sample file unavailable.', 'Fichier exemple indisponible.'); }
+});
+fetch('us-rules.json').then(r => r.json()).then(r => { rules = r; RemiseI18n.init(() => render()); })
+  .catch(() => { $('err').textContent = T('Rules failed to load. Refresh the page.', 'Les règles ne se sont pas chargées. Actualisez la page.'); });
+}
+</script>
+</body>
+</html>

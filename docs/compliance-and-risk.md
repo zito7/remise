@@ -11,6 +11,10 @@
 | Client doesn't pay the fee | Lost revenue | The engagement letter makes the fee due within 30 days of the refund. Ask for a CARM delegated view so you can see refunds land. |
 | Broker pushback | Lost referrals | Offer brokers a white-label scan and a revenue share. |
 
+| US filing by the wrong party | Rejected claim | Only the importer of record or its broker files; the scan says so, and the sales script asks who the importer was |
+| US court deadline missed | Refund lost on finally liquidated entries | Remise flags the conservative Feb 4 and Apr 5, 2027 dates as urgent and refers those entries to a trade lawyer |
+| Malicious spreadsheet cells | A formula runs when a report is opened | Every exported cell that starts with =, +, @ or - (other than a number) gets a leading apostrophe |
+
 ## What the tool must never do
 
 - Count a line as recoverable without a recorded end use.

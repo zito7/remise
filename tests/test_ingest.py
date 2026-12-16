@@ -50,3 +50,14 @@ def test_end_use_aliases():
     assert normalise_end_use("Revente") == "resale"
     assert normalise_end_use("something else") == "unknown"
     assert normalise_end_use("") == ""
+
+
+def test_garbage_never_crashes_canadian_engine():
+    import random
+    from remise.engine import analyse, load_rules
+    rnd = random.Random(11)
+    alphabet = "0123456789,.;-$ ()/\"'\n=AZaz7219é\t"
+    for _ in range(300):
+        junk = "".join(rnd.choice(alphabet) for _ in range(rnd.randint(0, 120)))
+        lines, _ = read_text("Date,Surtax,End Use,Tariff\n" + junk)
+        analyse(lines, "manufacturer", load_rules(), date(2026, 12, 16))

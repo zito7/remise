@@ -9,6 +9,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from .engine import Analysis
+from .ingest import safe_cell
 
 STATUS_LABEL = {"recoverable": "Recoverable", "review": "Needs evidence", "relieved": "Already relieved",
                 "not_eligible": "Not eligible", "expired": "Expired", "no_surtax": "No surtax"}
@@ -47,7 +48,7 @@ def write_xlsx(a: Analysis, rules: dict, path: Path, client: str = "") -> Path:
         ("Disclaimer", rules["disclaimer"]),
     ]
     for r in rows:
-        ws.append(r)
+        ws.append([safe_cell(x) for x in r])
     ws["A1"].font = Font(bold=True, size=14)
     for r in range(8, 13):
         ws.cell(r, 2).number_format = '#,##0.00 "$"'
@@ -63,9 +64,9 @@ def write_xlsx(a: Analysis, rules: dict, path: Path, client: str = "") -> Path:
     wl.append(hdr)
     for f in a.findings:
         l = f.line
-        wl.append([l.row, l.date, l.transaction, l.line, l.tariff, l.description, l.origin, l.surtax,
+        wl.append([safe_cell(x) for x in [l.row, l.date, l.transaction, l.line, l.tariff, l.description, l.origin, l.surtax,
                    STATUS_LABEL[f.status], f.category, f.code, f.end_use, "yes" if f.end_use_inferred else "",
-                   f.deadline, f.conservative_deadline, "yes" if f.urgent else "", f.reason])
+                   f.deadline, f.conservative_deadline, "yes" if f.urgent else "", f.reason]])
         fill = MINT if f.status == "recoverable" else AMBER if f.status == "review" else None
         if fill:
             for c in wl[wl.max_row]:
@@ -84,7 +85,7 @@ def write_xlsx(a: Analysis, rules: dict, path: Path, client: str = "") -> Path:
                "Reason code", "File before", "Status"])
     for f in a.findings:
         if f.status in ("recoverable", "review") and f.category != "origin":
-            wa.append([f.line.transaction, f.line.line, f.line.tariff, f.line.surtax, f.code,
+            wa.append([safe_cell(f.line.transaction), safe_cell(f.line.line), f.line.tariff, f.line.surtax, f.code,
                        rules["adjustment"]["reason_code_refund"], f.conservative_deadline, STATUS_LABEL[f.status]])
     for c in wa[1]:
         c.font = BOLD
@@ -118,7 +119,7 @@ def write_adjustments_csv(a: Analysis, rules: dict, path: Path) -> Path:
         w.writerow(["transaction", "line", "tariff_item", "surtax_refund", "special_authority_code", "reason_code", "file_before", "status"])
         for f in a.findings:
             if f.status in ("recoverable", "review") and f.category != "origin":
-                w.writerow([f.line.transaction, f.line.line, f.line.tariff, f"{f.line.surtax:.2f}", f.code,
+                w.writerow([safe_cell(f.line.transaction), safe_cell(f.line.line), f.line.tariff, f"{f.line.surtax:.2f}", f.code,
                             rules["adjustment"]["reason_code_refund"],
                             f.conservative_deadline.isoformat() if f.conservative_deadline else "", f.status])
     return path

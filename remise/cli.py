@@ -39,6 +39,32 @@ def cmd_analyze(ns) -> int:
     return 0
 
 
+def cmd_us(ns) -> int:
+    from .us import analyse_us, cape_files, load_us_rules, read_us_file, us_results_csv, us_summary_markdown
+    rules = load_us_rules()
+    lines, cols = read_us_file(ns.file)
+    today = date.fromisoformat(ns.today) if ns.today else None
+    a = analyse_us(lines, cols, rules, today)
+    done = set()
+    if ns.already_filed:
+        done = {l.strip() for l in Path(ns.already_filed).read_text("utf-8-sig").splitlines()[1:] if l.strip()}
+    files = cape_files(a, rules, done)
+    if ns.json:
+        print(json.dumps({"summary": a.summary(rules), "columns": cols, "entries": [e.to_dict() for e in a.entries],
+                          "cape_files": files}, indent=2, ensure_ascii=False))
+    else:
+        print(us_summary_markdown(a, rules, ns.client))
+    if ns.out:
+        out = Path(ns.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for name, content in files.items():
+            (out / name).write_text(content, "utf-8", newline="")
+        (out / "us-results.csv").write_text(us_results_csv(a), "utf-8", newline="")
+        (out / "us-summary.md").write_text(us_summary_markdown(a, rules, ns.client), "utf-8")
+        print(f"{len(files)} CAPE file(s) and the results written to {out}/", file=sys.stderr)
+    return 0
+
+
 def cmd_profiles(ns) -> int:
     for k, v in load_rules()["profiles"].items():
         print(f"{k:24} {v['label_en']}")
@@ -72,6 +98,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--today", help="Analysis date YYYY-MM-DD (default: today)")
     a.add_argument("--json", action="store_true", help="Print JSON instead of the summary")
     a.set_defaults(fn=cmd_analyze)
+    u = sub.add_parser("us", help="Find US IEEPA duty refunds in an ACE entry export and build CAPE files")
+    u.add_argument("file")
+    u.add_argument("--out", help="Folder for CAPE files and results")
+    u.add_argument("--client", default="")
+    u.add_argument("--already-filed", help="CSV of entry numbers already sent in earlier CAPE declarations (header row first)")
+    u.add_argument("--today", help="Analysis date YYYY-MM-DD (default: today)")
+    u.add_argument("--json", action="store_true")
+    u.set_defaults(fn=cmd_us)
     sub.add_parser("profiles", help="List business profiles").set_defaults(fn=cmd_profiles)
     s = sub.add_parser("schedules", help="Load an official tariff-item list into a rules file")
     s.add_argument("csv")

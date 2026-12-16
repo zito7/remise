@@ -48,6 +48,32 @@
 >
 > [Name] · Remise
 
+## US tariffs email (French)
+
+> **Objet : vos tarifs américains de 2025 sont remboursables**
+>
+> Bonjour [Prénom],
+>
+> La Cour suprême américaine a invalidé les tarifs IEEPA. Si [Entreprise] était l'importateur officiel de ses envois aux États-Unis, les droits payés de février 2025 à février 2026 peuvent être remboursés. Pour les entrées déjà liquidées, la date limite prudente pour agir est le 4 février 2027.
+>
+> Remise lit votre export ACE et vous dit, entrée par entrée, combien est récupérable et quoi faire. C'est gratuit, et nous ne sommes payés que sur ce qui revient.
+>
+> 15 minutes cette semaine?
+
+## US tariffs email (English)
+
+> **Subject: your 2025 US tariffs are refundable**
+>
+> Hi [First name],
+>
+> The US Supreme Court struck down the IEEPA tariffs. If [Company] was the importer of record on its US shipments, duties paid from February 2025 to February 2026 can be refunded. For entries that have already liquidated, the conservative deadline to act is February 4, 2027.
+>
+> Remise reads your ACE export and shows, entry by entry, what's recoverable and what to do. It's free, and we're only paid on what comes back.
+>
+> 15 minutes this week?
+
+**Qualifying question:** "On your US shipments, who was the importer of record: you or your customer?" If it was the customer, they must file. You can still offer to prepare the file for them.
+
 ## LinkedIn note (300 characters)
 
 **FR:** Bonjour [Prénom], j'aide les fabricants québécois à récupérer la surtaxe sur les intrants américains quand le code de remise a été oublié. Analyse gratuite, payé seulement au résultat. Ça vaut un coup d'œil?

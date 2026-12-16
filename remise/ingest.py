@@ -10,7 +10,7 @@ import io
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 COLUMN_SYNONYMS: dict[str, list[str]] = {
@@ -50,26 +50,26 @@ def map_columns(headers: list[str]) -> dict[str, int]:
 
 
 def parse_money(raw: str | None) -> float:
-    """Parse '$1,234.56', '1 234,56 $', '1.234,56', '(12.50)' and similar into a float."""
+    """Parse '$1,234.56', '1 234,56 $', '1.234,56', '(12.50)' and similar into a float. Never raises.
+    The last separator is the decimal mark when one or two digits follow it and it appears only once;
+    every other separator is a thousands mark."""
     if raw is None:
         return 0.0
-    s = str(raw).strip().replace(" ", " ").replace(" ", " ")
+    s = str(raw).strip()
     if not s:
         return 0.0
-    neg = s.startswith("(") and s.endswith(")") or s.startswith("-")
-    s = re.sub(r"[^\d,.\s]", "", s).strip()
-    s = s.replace(" ", "")
-    if "," in s and "." in s:
-        if s.rfind(",") > s.rfind("."):      # 1.234,56
-            s = s.replace(".", "").replace(",", ".")
-        else:                                 # 1,234.56
-            s = s.replace(",", "")
-    elif "," in s:
-        head, _, tail = s.rpartition(",")
-        s = head.replace(",", "") + "." + tail if len(tail) in (1, 2) else s.replace(",", "")
-    if not s:
+    neg = (s.startswith("(") and s.endswith(")")) or s.startswith("-")
+    s = re.sub(r"[^\d,.]", "", s)
+    i = max(s.rfind(","), s.rfind("."))
+    if i >= 0 and 1 <= len(s) - i - 1 <= 2 and s.count(s[i]) == 1:
+        s = re.sub(r"[,.]", "", s[:i]) + "." + s[i + 1:]
+    else:
+        s = re.sub(r"[,.]", "", s)
+    if not s or s == ".":
         return 0.0
     v = float(s)
+    if v >= 1e12:  # no customs line is worth a trillion: this is a misread cell (an HTS number, a date)
+        return 0.0
     return -v if neg else v
 
 
@@ -77,6 +77,15 @@ _MONTHS = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 _MONTHS.update({"janv": 1, "fevr": 2, "mars": 3, "avr": 4, "mai": 5, "juin": 6, "juil": 7, "aout": 8,
                 "sept": 9, "oct": 10, "nov": 11, "dec": 12})
+
+
+def _ymd(y: int, m: int, d: int) -> date | None:
+    if not 1990 <= y <= 2100:
+        return None
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
 
 
 def parse_date(raw: str | None) -> date | None:
@@ -87,23 +96,20 @@ def parse_date(raw: str | None) -> date | None:
     s = re.sub(r"\s+", " ", _norm(str(raw)).replace(",", " ")).strip()
     m = re.match(r"^(\d{4})[ -](\d{1,2})[ -](\d{1,2})", s)
     if m:
-        return date(int(m[1]), int(m[2]), int(m[3]))
+        return _ymd(int(m[1]), int(m[2]), int(m[3]))
     m = re.match(r"^(\d{1,2}) (\d{1,2}) (\d{4})$", s)
     if m:
         a, b, y = int(m[1]), int(m[2]), int(m[3])
         day, month = (a, b) if a > 12 or b <= 12 else (b, a)
-        return date(y, month, day)
+        return _ymd(y, month, day)
     m = re.match(r"^([a-z]+)\.? (\d{1,2}) (\d{4})$", s) or re.match(r"^(\d{1,2}) ([a-z]+)\.? (\d{4})$", s)
     if m:
         a, b, y = m[1], m[2], int(m[3])
         mon, day = (a, b) if a.isalpha() else (b, a)
         mon_n = _MONTHS.get(mon[:4]) or _MONTHS.get(mon[:3])
         if mon_n:
-            return date(y, mon_n, int(day))
-    try:
-        return datetime.fromisoformat(str(raw).strip()).date()
-    except ValueError:
-        return None
+            return _ymd(y, mon_n, int(day))
+    return None
 
 
 @dataclass
@@ -142,11 +148,22 @@ def normalise_end_use(raw: str) -> str:
     return END_USE_ALIASES.get(_norm(raw), END_USE_ALIASES.get(raw.strip().lower(), "unknown"))
 
 
-def _sniff(text: str) -> csv.Dialect | type[csv.excel]:
-    try:
-        return csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
-    except csv.Error:
-        return csv.excel
+def safe_cell(v):
+    """Stop spreadsheet formula injection: text that Excel would run as a formula gets a leading apostrophe."""
+    if isinstance(v, str) and v and (v[0] in "=+@\t\r" or (v[0] == "-" and not re.match(r"-\d", v))):
+        return "'" + v
+    return v
+
+
+def _sniff(text: str) -> type[csv.excel]:
+    """Pick the delimiter from the header line only (most frequent of , ; tab; ties go to the comma),
+    the same rule the browser engine uses, so both read a file the same way."""
+    first = text.split("\n", 1)[0]
+    delim = max([",", ";", "\t"], key=lambda d: (first.count(d), d == ","))
+
+    class D(csv.excel):
+        delimiter = delim
+    return D
 
 
 def read_text(text: str) -> tuple[list[ImportLine], dict[str, int]]:
