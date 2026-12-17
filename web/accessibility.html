@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Remise — accessibilité</title>
 <meta name="description" content="Engagement d’accessibilité de Remise (WCAG 2.1 AA).">
@@ -37,17 +37,6 @@
 </main>
 <footer><div class="w"><p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
 <script src="i18n.js"></script>
-<script>
-{
-const C = window.REMISE_CONFIG || {};
-document.querySelectorAll('.mail').forEach(a => { if (C.contactEmail) { a.href = 'mailto:' + C.contactEmail; a.textContent = C.contactEmail; } });
-const clr = document.getElementById('clear');
-if (clr) clr.addEventListener('click', () => {
-  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* storage unavailable */ }
-  document.getElementById('cleared').textContent = RemiseI18n.t('Done. Nothing from Remise is stored on this device anymore.', "C'est fait. Plus rien de Remise n'est conservé sur cet appareil.");
-});
-RemiseI18n.init();
-}
-</script>
+<script src="js/accessibility.js"></script>
 </body>
 </html>

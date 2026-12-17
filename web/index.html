@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Remise — récupérez votre surtaxe</title>
 <meta name="description" content="Remise trouve la surtaxe canadienne sur les produits américains que votre entreprise peut se faire rembourser. Analyse gratuite et privée. Aucun remboursement, aucuns frais.">
@@ -162,23 +162,6 @@ details.q p{margin:0 0 12px;max-width:60em}
 <p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
 
 <script src="i18n.js"></script>
-<script>
-{
-const C = window.REMISE_CONFIG || {}, rate = C.feeRate || 0.22;
-const fmt = n => new Intl.NumberFormat(document.documentElement.lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);
-function calc() {
-  const v = parseFloat(String(document.getElementById('paid').value).replace(/[^\d.]/g, '')) || 0;
-  document.getElementById('c-ref').textContent = fmt(v);
-  document.getElementById('c-fee').textContent = fmt(v * rate);
-  document.getElementById('c-keep').textContent = fmt(v * (1 - rate));
-}
-document.getElementById('paid').addEventListener('input', calc);
-document.getElementById('feeBig').textContent = Math.round(rate * 100) + ' %';
-document.getElementById('yr').textContent = new Date().getFullYear();
-if (C.contactEmail) { const m = document.getElementById('mail'); m.hidden = false; m.href = 'mailto:' + C.contactEmail; document.getElementById('mailtxt').textContent = C.contactEmail; }
-if (C.bookingUrl) { const b = document.getElementById('book'); b.hidden = false; b.href = C.bookingUrl; }
-RemiseI18n.init(l => { calc(); document.getElementById('usdl').textContent = new Date('2027-02-04T12:00:00').toLocaleDateString(l === 'fr' ? 'fr-CA' : 'en-CA', { year: 'numeric', month: 'short', day: 'numeric' }); });
-}
-</script>
+<script src="js/index.js"></script>
 </body>
 </html>

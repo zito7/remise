@@ -6,3 +6,8 @@ build/
 dist/
 .venv/
 *.xlsx
+.env
+.env.*
+*.pem
+*.key
+secrets*

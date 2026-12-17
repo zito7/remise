@@ -13,6 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev]" playwright
       - run: pytest -q
       - run: node --test tests/js/parity.test.mjs

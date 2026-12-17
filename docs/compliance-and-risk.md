@@ -20,3 +20,22 @@
 - Count a line as recoverable without a recorded end use.
 - Hide the two-year date.
 - Promise an amount. Every page says "potentially" and "estimate".
+
+## Security checklist (what an attacker tries)
+
+`tests/security/test_attacks.py` checks these in headless Chrome on every push.
+
+| Attack | Status |
+|---|---|
+| Typing /admin, or guessing hidden pages | No admin area. /admin, /.env, /.git, /api all return 404. |
+| Changing an ID in the URL | No accounts and no IDs, so there is nothing to change. |
+| Finding an API key in the browser | No keys. A test scans every published file, and the git history was checked. |
+| Editing a price, ordering -1 items, faking a payment, reusing a coupon | No checkout. The fee calculator only displays numbers, and it ignores negative, huge or invalid ones. |
+| Making yourself admin at signup, guessing a login code | No signup, no login. |
+| A script in a field (XSS) | Every value is escaped, and the tests try five payloads in every CSV field. The content security policy allows scripts from the site's own files only, so injected scripts can't run. |
+| Prompt injection | No AI in the product. |
+| Uploading a fake photo such as selfie.jpg.php | Files are only read as text in the browser and never uploaded. Files over 50 MB are refused. |
+| A .env file in Git | None in the history. `.gitignore` blocks .env, keys and secrets. |
+| Querying the database | No database. |
+
+**One limit:** GitHub Pages can't send a header that stops other sites from framing the pages (clickjacking). The pages have no actions worth hijacking. Moving to Netlify or Cloudflare would allow that header.
