@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Remise — tarifs américains</title>
 <meta name="description" content="Trouvez les tarifs américains IEEPA remboursables dans votre export ACE et préparez vos fichiers CAPE. Tout se passe dans votre navigateur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
@@ -16,7 +16,7 @@
 <body>
 <nav class="top">
  <a class="logo" href="./"><b>Remise</b></a>
- <div style="display:flex;gap:10px;align-items:center"><a class="btn o" href="app.html" data-en="Canadian surtax" data-fr="Surtaxe canadienne">Surtaxe canadienne</a><button class="lang" id="lang" aria-label="Change language">EN</button></div>
+ <div style="display:flex;gap:10px;align-items:center"><a class="btn o" href="app.html" data-en="Canadian surtax" data-fr="Surtaxe canadienne">Surtaxe canadienne</a><button class="lang" id="lang" aria-label="EN — English version">EN</button></div>
 </nav>
 
 <style>
@@ -28,7 +28,8 @@
 #err{color:#c00;font-weight:600}
 @media(max-width:820px){.setup{grid-template-columns:1fr}}
 </style>
-<main class="w">
+<main>
+<div class="w">
  <div class="setup noprint">
   <div style="display:flex;flex-direction:column;gap:16px">
    <h1 style="font-size:clamp(30px,4vw,44px)" data-en="Get your US tariffs back" data-fr="Récupérez vos tarifs américains">Récupérez vos tarifs américains</h1>
@@ -47,7 +48,7 @@
    <span id="err" role="alert"></span>
   </div>
  </div>
-</main>
+</div>
 
 <style>
 .res{background:var(--mint);color:#0b0b0b;padding:34px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
@@ -83,7 +84,7 @@ td.n{text-align:right;white-space:nowrap}
 .t.recoverable{background:var(--mint)}.t.review{background:var(--amber)}.t.relieved,.t.no_surtax{background:#e6e6e6}.t.not_eligible,.t.expired{background:var(--red)}
 tr.d td{background:var(--soft);font-size:14px}
 tr.m{cursor:pointer}
-.urg{color:#c00;font-weight:700}
+.urg{color:var(--urg);font-weight:700}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}.stack td:empty{display:none}}
 </style>
 <section class="w" id="tbl" hidden style="padding-bottom:40px">
@@ -93,7 +94,8 @@ tr.m{cursor:pointer}
  <p class="note" style="margin-top:16px" id="disc"></p>
 </section>
 
-<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Only the importer of record or its authorized customs broker can file a CAPE declaration or a protest. Court actions need a trade lawyer. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.</p></div></footer>
+</main>
+<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Only the importer of record or its authorized customs broker can file a CAPE declaration or a protest. Court actions need a trade lawyer. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Seul l'importateur officiel ou son courtier autorisé peut déposer une déclaration CAPE ou une contestation. Une action en cour exige un avocat en commerce. Les résultats sont une estimation à confirmer avant tout dépôt.</p><p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
 
 <script src="i18n.js"></script>
 <script>
@@ -143,7 +145,7 @@ function render() {
     .map(([v, l]) => `<button class="chip" data-f="${v}" aria-pressed="${filter === v}">${esc(l)}</button>`).join('');
   $('cols').textContent = T('Columns found: ', 'Colonnes trouvées : ') + Object.keys(cols).join(', ') + (s.importers.length > 1 ? T(` · ${s.importers.length} importer numbers: one CAPE file per importer.`, ` · ${s.importers.length} numéros d'importateur : un fichier CAPE par importateur.`) : '');
   const es = result.entries.filter(e => filter === 'all' || e.route === filter);
-  $('rows').innerHTML = es.map(e => `<tr class="m" tabindex="0" aria-expanded="false"><td data-l="${esc(T('Entry', 'Entrée'))}">${esc(e.entry || e.entry_raw)}</td>
+  $('rows').innerHTML = es.map(e => `<tr class="m"><td data-l="${esc(T('Entry', 'Entrée'))}"><button type="button" class="rowbtn" aria-expanded="false">${esc(e.entry || e.entry_raw)}</button></td>
     <td class="n" data-l="${esc(T('IEEPA duty', 'Droits IEEPA'))}">${e.ieepa_duty === null ? '?' : esc(usd(e.ieepa_duty))}</td>
     <td data-l="${esc(T('What to do', 'Quoi faire'))}"><span class="t ${CLS[e.route]}">${esc(lbl(e.route))}</span></td>
     <td data-l="${esc(T('Deadline', 'Date limite'))}" class="${e.urgent ? 'urg' : ''}">${e.deadline ? esc(dfmt(e.deadline)) + (e.days_left !== null ? ' · ' + esc(e.days_left) + T(' d', ' j') : '') : ''}</td>
@@ -171,9 +173,8 @@ $('dlAll').addEventListener('click', () => {
 });
 $('print').addEventListener('click', () => { filter = 'all'; render(); window.print(); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
-function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); }
+function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.querySelector('.rowbtn').setAttribute('aria-expanded', String(!d.hidden)); }
 $('rows').addEventListener('click', e => { const tr = e.target.closest('tr.m'); if (tr) toggle(tr); });
-$('rows').addEventListener('keydown', e => { const tr = e.target.closest('tr.m'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
 $('filed').addEventListener('change', run);
 function readFile(file) {
   const fr = new FileReader();

@@ -4,7 +4,8 @@
 
 Canada charges a surtax of 15% to 50% on many US goods. Relief exists for manufacturers, food packagers, farms, and suppliers to health care and public safety, but only if the right authorization code is on the customs declaration or a refund is claimed afterwards. Remise reads an importer's customs export, flags every line where surtax was paid but relief applied, and builds the claim package.
 
-- **Private:** the web scan runs entirely in the browser. No file is uploaded.
+- **Private:** the web scan runs entirely in the browser. No file is uploaded, and there are no cookies, analytics or third-party scripts or fonts. A strict content security policy is in place, and there are privacy, terms and accessibility pages (Quebec Law 25).
+- **Accessible:** every page passes an axe-core WCAG 2.1 AA audit in light and dark mode, on desktop and phone.
 - **Bilingual:** French and English.
 - **Careful:** lines without a recorded end use are marked "needs evidence", and both the two-year and four-year deadlines are shown.
 - **Two refunds, one client:** Canadian surtax on US goods (`app.html`), and US IEEPA tariffs that Canadian importers of record paid (`us.html`).

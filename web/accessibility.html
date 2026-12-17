@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Remise — accessibilité</title>
+<meta name="description" content="Engagement d’accessibilité de Remise (WCAG 2.1 AA).">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+</head>
+<body>
+<nav class="top">
+ <a class="logo" href="./"><b>Remise</b></a>
+ <div style="display:flex;gap:10px;align-items:center">
+  <a class="btn o" href="us.html" data-en="US tariffs" data-fr="Tarifs É.-U.">Tarifs É.-U.</a>
+  <a class="btn o" href="app.html" data-en="Free scan" data-fr="Analyse gratuite">Analyse gratuite</a>
+  <button class="lang" id="lang" aria-label="EN — English version">EN</button>
+ </div>
+</nav>
+<style>
+.doc{max-width:760px;margin:auto;padding:36px 18px 56px}
+.doc h1{font-size:clamp(32px,4.5vw,46px);margin-bottom:8px}
+.doc h2{font-size:22px;margin:30px 0 8px}
+.doc p,.doc li{max-width:68ch}
+.doc ul{padding-left:22px}
+</style>
+<main class="doc">
+<h1 data-en="Accessibility" data-fr="Accessibilité">Accessibilité</h1>
+<p class="note" data-en="Last updated: December 17, 2026" data-fr="Dernière mise à jour : 17 décembre 2026">Dernière mise à jour : 17 décembre 2026</p>
+<p data-en="Remise aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA. Every page is checked automatically with axe-core before release: text contrast, labels, keyboard use, headings and language. Pages work with a keyboard alone, with screen readers, at 200% zoom, on phones, in dark mode and with reduced motion." data-fr="Remise vise la conformité aux Règles pour l'accessibilité des contenus Web (WCAG) 2.1, niveau AA. Chaque page est vérifiée automatiquement avec axe-core avant sa mise en ligne : contraste du texte, étiquettes, usage au clavier, titres et langue. Les pages fonctionnent au clavier seulement, avec un lecteur d'écran, avec un zoom à 200 %, sur téléphone, en mode sombre et avec les animations réduites.">Remise vise la conformité aux Règles pour l'accessibilité des contenus Web (WCAG) 2.1, niveau AA. Chaque page est vérifiée automatiquement avec axe-core avant sa mise en ligne : contraste du texte, étiquettes, usage au clavier, titres et langue. Les pages fonctionnent au clavier seulement, avec un lecteur d'écran, avec un zoom à 200 %, sur téléphone, en mode sombre et avec les animations réduites.</p>
+<p data-en="If something is hard to use, tell us and we will fix it or give you the information another way." data-fr="Si quelque chose est difficile à utiliser, dites-le-nous : nous le corrigerons ou vous fournirons l'information autrement.">Si quelque chose est difficile à utiliser, dites-le-nous : nous le corrigerons ou vous fournirons l'information autrement.</p>
+<p><a class="mail" href="#">—</a></p>
+
+</main>
+<footer><div class="w"><p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
+<script src="i18n.js"></script>
+<script>
+{
+const C = window.REMISE_CONFIG || {};
+document.querySelectorAll('.mail').forEach(a => { if (C.contactEmail) { a.href = 'mailto:' + C.contactEmail; a.textContent = C.contactEmail; } });
+const clr = document.getElementById('clear');
+if (clr) clr.addEventListener('click', () => {
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* storage unavailable */ }
+  document.getElementById('cleared').textContent = RemiseI18n.t('Done. Nothing from Remise is stored on this device anymore.', "C'est fait. Plus rien de Remise n'est conservé sur cet appareil.");
+});
+RemiseI18n.init();
+}
+</script>
+</body>
+</html>

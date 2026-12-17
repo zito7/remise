@@ -46,7 +46,7 @@ Remise keeps the Client's information confidential, uses it only for these servi
 
 ## 6. Term
 
-Either party may end this agreement with 30 days' written notice. Fees remain owed on Recoveries from claims filed before the end date.
+The Client may end this agreement at any time by email, with no penalty. Remise may end it with 30 days' written notice. Fees remain owed only on Recoveries from claims filed before the end date. Any monthly monitoring service can be cancelled at any time by email, ends at the end of the current month, and is never renewed without the Client's consent.
 
 ## 7. Not legal advice
 

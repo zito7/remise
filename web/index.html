@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Remise — récupérez votre surtaxe</title>
 <meta name="description" content="Remise trouve la surtaxe canadienne sur les produits américains que votre entreprise peut se faire rembourser. Analyse gratuite et privée. Aucun remboursement, aucuns frais.">
 <meta property="og:title" content="Remise — get your surtax back">
 <meta property="og:description" content="Find the Canadian counter-tariff surtax your business can recover. Free, private scan. No refund, no fee.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
@@ -19,9 +19,10 @@
  <div style="display:flex;gap:10px;align-items:center">
   <a class="btn o" href="us.html" data-en="US tariffs" data-fr="Tarifs É.-U.">Tarifs É.-U.</a>
   <a class="btn o" href="app.html" data-en="Free scan" data-fr="Analyse gratuite">Analyse gratuite</a>
-  <button class="lang" id="lang" aria-label="Change language">EN</button>
+  <button class="lang" id="lang" aria-label="EN — English version">EN</button>
  </div>
 </nav>
+<main>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border-bottom:2px solid var(--ink)}
@@ -69,7 +70,7 @@
 <section class="us" id="us"><div class="w g">
  <div>
   <h2 data-en="You export to the US? Your IEEPA tariffs can be refunded." data-fr="Vous exportez aux États-Unis? Vos tarifs IEEPA peuvent être remboursés.">Vous exportez aux États-Unis? Vos tarifs IEEPA peuvent être remboursés.</h2>
-  <p data-en="The US Supreme Court struck down the IEEPA tariffs in February 2026. If your company was the importer of record, the duties paid between February 2025 and February 2026 can come back. Remise reads your ACE export, sorts every entry by refund route, and prepares the CAPE files." data-fr="La Cour suprême des États-Unis a invalidé les tarifs IEEPA en février 2026. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.">La Cour suprême des États-Unis a invalidé les tarifs IEEPA en février 2026. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.</p>
+  <p data-en="The US Supreme Court struck down the IEEPA tariffs. If your company was the importer of record, the duties paid between February 2025 and February 2026 can come back. Remise reads your ACE export, sorts every entry by refund route, and prepares the CAPE files." data-fr="La Cour suprême des États-Unis a invalidé les tarifs IEEPA. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.">La Cour suprême des États-Unis a invalidé les tarifs IEEPA. Si votre entreprise était l'importateur officiel, les droits payés entre février 2025 et février 2026 peuvent vous revenir. Remise lit votre export ACE, classe chaque entrée selon la voie de remboursement et prépare les fichiers CAPE.</p>
   <a class="btn" href="us.html" data-en="Scan my US entries" data-fr="Analyser mes entrées américaines">Analyser mes entrées américaines</a>
  </div>
  <div class="dl"><b id="usdl">4 févr. 2027</b><p style="margin:8px 0 0" data-en="Conservative last day to go to court for entries that are already finally liquidated (Canada, Mexico and China fentanyl tariffs). Unliquidated entries go through CAPE, which has no deadline." data-fr="Dernier jour prudent pour aller en cour pour les entrées déjà liquidées de façon finale (tarifs « fentanyl » sur le Canada, le Mexique et la Chine). Les entrées non liquidées passent par CAPE, sans date limite.">Dernier jour prudent pour aller en cour pour les entrées déjà liquidées de façon finale (tarifs « fentanyl » sur le Canada, le Mexique et la Chine). Les entrées non liquidées passent par CAPE, sans date limite.</p></div>
@@ -154,10 +155,11 @@ details.q p{margin:0 0 12px;max-width:60em}
  <p id="mailtxt" style="margin:12px 0 0;font-weight:600"></p>
 </div></section>
 
+</main>
 <footer><div class="w">
  <p data-en="Remise is not a law firm or a customs broker. Claims are filed with a licensed broker partner. Rules follow CBSA Customs Notice 25-19 and the United States Surtax Remission Order (2025); always confirm the current versions." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les réclamations sont déposées avec un courtier agréé partenaire. Les règles suivent l'avis des douanes 25-19 de l'ASFC et le Décret de remise de surtaxes sur les produits des États-Unis (2025); confirmez toujours les versions en vigueur.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les réclamations sont déposées avec un courtier agréé partenaire. Les règles suivent l'avis des douanes 25-19 de l'ASFC et le Décret de remise de surtaxes sur les produits des États-Unis (2025); confirmez toujours les versions en vigueur.</p>
  <p>© <span id="yr"></span> Remise</p>
-</div></footer>
+<p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
 
 <script src="i18n.js"></script>
 <script>

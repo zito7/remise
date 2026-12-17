@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Remise — analyse</title>
 <meta name="description" content="Analysez votre export douanier et trouvez la surtaxe récupérable. Tout se passe dans votre navigateur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
@@ -15,7 +15,7 @@
 <body>
 <nav class="top">
  <a class="logo" href="./"><b>Remise</b></a>
- <div style="display:flex;gap:10px;align-items:center"><a class="btn o" href="us.html" data-en="US tariffs" data-fr="Tarifs É.-U.">Tarifs É.-U.</a><button class="lang" id="lang" aria-label="Change language">EN</button></div>
+ <div style="display:flex;gap:10px;align-items:center"><a class="btn o" href="us.html" data-en="US tariffs" data-fr="Tarifs É.-U.">Tarifs É.-U.</a><button class="lang" id="lang" aria-label="EN — English version">EN</button></div>
 </nav>
 
 <style>
@@ -27,7 +27,8 @@
 #err{color:#c00;font-weight:600}
 @media(max-width:820px){.setup{grid-template-columns:1fr}}
 </style>
-<main class="w">
+<main>
+<div class="w">
  <div class="setup noprint">
   <div style="display:flex;flex-direction:column;gap:16px">
    <h1 style="font-size:clamp(30px,4vw,44px)" data-en="Scan your customs export" data-fr="Analysez votre export douanier">Analysez votre export douanier</h1>
@@ -44,7 +45,7 @@
    <span id="err" role="alert"></span>
   </div>
  </div>
-</main>
+</div>
 
 <style>
 .res{background:var(--mint);color:#0b0b0b;padding:34px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
@@ -80,7 +81,7 @@ td.n{text-align:right;white-space:nowrap}
 .t.recoverable{background:var(--mint)}.t.review{background:var(--amber)}.t.relieved,.t.no_surtax{background:#e6e6e6}.t.not_eligible,.t.expired{background:var(--red)}
 tr.d td{background:var(--soft);font-size:14px}
 tr.m{cursor:pointer}
-.urg{color:#c00;font-weight:700}
+.urg{color:var(--urg);font-weight:700}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600}.stack td:empty{display:none}}
 </style>
 <section class="w" id="tbl" hidden style="padding-bottom:40px">
@@ -90,7 +91,8 @@ tr.m{cursor:pointer}
  <p class="note" style="margin-top:16px" id="disc"></p>
 </section>
 
-<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.</p></div></footer>
+</main>
+<footer><div class="w"><p data-en="Remise is not a law firm or a customs broker. Results are an estimate to be confirmed before filing." data-fr="Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.">Remise n'est ni un cabinet d'avocats ni un courtier en douane. Les résultats sont une estimation à confirmer avant tout dépôt.</p><p><a href="privacy.html" data-en="Privacy" data-fr="Confidentialité">Confidentialité</a> · <a href="terms.html" data-en="Terms" data-fr="Conditions">Conditions</a> · <a href="accessibility.html" data-en="Accessibility" data-fr="Accessibilité">Accessibilité</a></p></div></footer>
 
 <script src="i18n.js"></script>
 <script>
@@ -141,7 +143,7 @@ function render() {
   const fs = result.findings.filter(f => filter === 'all' || f.status === filter);
   $('rows').innerHTML = fs.map((f, i) => {
     const l = f.line, due = f.conservative_deadline;
-    return `<tr class="m" data-i="${i}" tabindex="0" aria-expanded="false"><td data-l="${esc(T('Date', 'Date'))}">${esc(dfmt(l.date))}</td><td data-l="${esc(T('Goods', 'Marchandises'))}">${esc(l.description || l.tariff || '—')}</td>
+    return `<tr class="m" data-i="${i}"><td data-l="${esc(T('Date', 'Date'))}"><button type="button" class="rowbtn" aria-expanded="false">${esc(dfmt(l.date))}</button></td><td data-l="${esc(T('Goods', 'Marchandises'))}">${esc(l.description || l.tariff || '—')}</td>
       <td class="n" data-l="${esc(T('Surtax', 'Surtaxe'))}">${esc(money(l.surtax))}</td><td data-l="${esc(T('Status', 'Statut'))}"><span class="t ${f.status}">${esc(lbl(f.status))}</span></td>
       <td data-l="Code">${esc(f.code)}</td><td data-l="${esc(T('File before', 'Déposer avant'))}" class="${f.urgent ? 'urg' : ''}">${(f.status === 'recoverable' || f.status === 'review') ? esc(dfmt(due)) : ''}</td></tr>
       <tr class="d" hidden><td colspan="6">${esc(f.reason)}${f.documents && f.documents.length ? '<br><strong>' + esc(T('Keep on file: ', 'À conserver : ')) + '</strong>' + esc(f.documents.join(' · ')) : ''}${l.problems.length ? '<br><em>' + esc(l.problems.join(' · ')) + '</em>' : ''}${l.transaction ? '<br>' + esc(T('Transaction ', 'Transaction ')) + esc(l.transaction) + (l.line ? ' / ' + esc(l.line) : '') : ''}</td></tr>`;
@@ -175,9 +177,8 @@ $('dlAll').addEventListener('click', () => {
 });
 $('print').addEventListener('click', () => { filter = 'all'; render(); window.print(); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
-function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); }
+function toggle(tr) { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.querySelector('.rowbtn').setAttribute('aria-expanded', String(!d.hidden)); }
 $('rows').addEventListener('click', e => { const tr = e.target.closest('tr.m'); if (tr) toggle(tr); });
-$('rows').addEventListener('keydown', e => { const tr = e.target.closest('tr.m'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
 $('prof').addEventListener('change', run);
 
 function readFile(file) {
