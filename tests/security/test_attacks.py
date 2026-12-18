@@ -137,3 +137,18 @@ def test_every_page_has_strict_csp():
         csp = re.search(r'Content-Security-Policy" content="([^"]+)"', s).group(1)
         assert "script-src 'self';" in csp and "object-src 'none'" in csp and "form-action 'none'" in csp, f
         assert "<script>" not in s, f"inline script in {f.name}"
+
+
+def test_nothing_stored_before_the_visitor_acts(browser, base):
+    for path in ["index.html", "app.html", "us.html", "privacy.html"]:
+        pg = _page(browser, base, path)
+        assert pg.evaluate("localStorage.length + sessionStorage.length + document.cookie.length") == 0, path
+        assert pg.external == []
+    pg.click("#lang")
+    assert pg.evaluate("localStorage.getItem('remise-lang')") in ("en", "fr")
+
+
+def test_privacy_page_names_services_and_children():
+    s = (WEB / "privacy.html").read_text("utf-8")
+    for word in ("GitHub Pages", "Gmail", "14", "courtier"):
+        assert word in s

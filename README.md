@@ -72,6 +72,7 @@ node --test tests/js/parity.test.mjs
 | [Engagement letter](docs/engagement-letter-template.md) | Contingency-fee agreement template |
 | [Launch checklist](docs/launch-checklist.md) | Registration, broker partner, lawyer review, first clients |
 | [Compliance and risk](docs/compliance-and-risk.md) | What can go wrong and how Remise prevents it |
+| [Third-party notices](THIRD_PARTY_NOTICES.md) | Licenses of the fonts and libraries used |
 
 ## Important
 
